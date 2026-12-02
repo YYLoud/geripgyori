@@ -2388,9 +2388,11 @@ async function exportDocx(){
   const rawTopic=(document.getElementById('healthTopic')?.value||'').trim().replace(/^[『「]|[』」]$/g,'').trim() || '認識高血壓';
   const safeTopic=rawTopic.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
-  let docXml=DOC_BEFORE.replace('{{MONTH}}',month).replace('{{TOPIC}}',safeTopic);
+  let docXml=DOC_BEFORE.replace('{{MONTH}}', () => String(month));
   docXml+=tableXml;
-  docXml+=DOC_AFTER.replace('{{RPT_DATE}}',reportDateStr+' ');
+  docXml+=DOC_AFTER
+    .replace('{{RPT_DATE}}', () => reportDateStr+' ')
+    .replace('{{TOPIC}}', () => safeTopic);
 
   const zip=new JSZip();
   for(const[path,item] of Object.entries(DOCX_BUNDLE)){
