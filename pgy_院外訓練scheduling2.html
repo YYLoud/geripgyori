@@ -46,6 +46,11 @@ td:first-child{font-weight:500;font-size:13px;text-align:left;background:#fafaf8
 .b-duty{background:#fef9c3;color:#854d0e;border:0.5px solid #fde68a}
 .b-pm{background:#fce7f3;color:#9d174d;border:0.5px solid #fbcfe8}
 .b-pause{background:#f1f0ec;color:#888;border:0.5px solid #d8d5cd;font-style:italic}
+.b-clickable{cursor:pointer;transition:transform .1s,box-shadow .1s,filter .1s;user-select:none}
+.b-clickable:hover{filter:brightness(0.95);box-shadow:0 1px 4px rgba(0,0,0,0.12);transform:translateY(-1px)}
+.b-clickable .mv-hint{font-size:10px;opacity:0.65;margin-left:3px}
+.b-locked{cursor:not-allowed;opacity:0.75}
+.adjust-hint{font-size:12px;color:#555;background:#F4F7FB;border:1px solid #DCE6F2;border-radius:8px;padding:7px 11px;margin-bottom:10px;line-height:1.5}
 .warning{background:#fff7ed;color:#9a3412;padding:8px 12px;border-radius:8px;font-size:12px;margin-bottom:6px;border:0.5px solid #fed7aa}
 .stats{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .stat-c{background:#f5f4f0;border-radius:8px;padding:10px 16px;flex:1;min-width:90px;text-align:center}
@@ -174,19 +179,23 @@ td:first-child{font-weight:500;font-size:13px;text-align:left;background:#fafaf8
   <button class="gen-btn" onclick="generate()">產生排班表</button>
 
   <div class="card result-card" id="resultSection" style="margin-top:1rem">
-    <div class="card-title">排班結果</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px;">
+      <div class="card-title" style="margin-bottom:0;">排班結果</div>
+      <button id="resetScheduleBtn" class="add-btn" onclick="resetToAutoSchedule()" style="display:none;background:#FFF8EE;color:#92400E;border-color:#E8C97B;font-weight:500;">↺ 恢復自動排班</button>
+    </div>
     <div class="legend">
       <span class="leg"><span class="badge b-out">院外訓練</span></span>
       <span class="leg"><span class="badge b-in">院內留守</span></span>
       <span class="leg"><span class="badge b-duty">夜間值班</span></span>
       <span class="leg"><span class="badge b-pm">pm off</span></span>
     </div>
+    <div class="adjust-hint">💡 點擊表格中的「院內留守」或「院外訓練」學員標籤即可調動當日名單；系統會自動把關規範（值班隔日 pm off 不可外訓、院內每日至少維持 1 人全天留守）。</div>
     <div id="warnings"></div>
     <div class="schedule-wrap"><table id="scheduleTable"></table></div>
     <div class="divider"></div>
     <div style="font-size:12px;font-weight:500;color:#888;margin-bottom:8px">院外訓練次數統計</div>
     <div class="stats" id="statRow"></div>
-    <p class="note">※ 系統依規則自動排班，如有特殊需求請手動調整。</p>
+    <p class="note">※ 系統依規則自動排班，點擊上方學員標籤即可在符合規範下手動調動，匯出 Word 時將自動套用最新名單。</p>
     <button class="export-btn" onclick="exportDocx()">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
       匯出 Word 檔案（.docx）
@@ -433,58 +442,210 @@ function generate(){
     schedule.push({day,inDoc:inDocUniq,outDoc,pmOffNames,dutyToday});
   }
 
-  lastSchedule={schedule,docs,outCount,weekStart};
+  const autoSnapshot = schedule.map(s => ({
+    day: s.day,
+    inDoc: [...s.inDoc],
+    outDoc: [...s.outDoc],
+    pmOffNames: [...s.pmOffNames],
+    dutyToday: [...s.dutyToday],
+    manuallyAdjusted: false
+  }));
 
-  const d0=new Date(weekStart+'T00:00:00');
-  const colH=DAYS.map((d,i)=>{
-    const dd=new Date(d0);dd.setDate(d0.getDate()+i);
+  lastSchedule = { schedule, docs, outCount, weekStart, requestedQuotas, autoSnapshot };
+  odClearBlob();
+  renderScheduleResult(true);
+}
+
+function renderScheduleResult(shouldScroll) {
+  if (!lastSchedule) return;
+  const { schedule, docs, weekStart, requestedQuotas } = lastSchedule;
+
+  const outCount = {};
+  docs.forEach(d => { outCount[d.name] = 0; });
+  schedule.forEach(s => {
+    s.outDoc.forEach(n => {
+      outCount[n] = (outCount[n] || 0) + 1;
+    });
+  });
+  lastSchedule.outCount = outCount;
+
+  const warnings = [];
+  schedule.forEach(s => {
+    const eligible = docs.filter(d => !s.pmOffNames.includes(d.name));
+    const fullDayIn = s.inDoc.filter(n => !s.pmOffNames.includes(n));
+    const reqOutCount = requestedQuotas[s.day];
+    const maxOutAllowed = Math.max(0, eligible.length - 1);
+
+    if (!s.manuallyAdjusted) {
+      if (reqOutCount > maxOutAllowed && reqOutCount > 0) {
+        if (eligible.length <= 1) {
+          warnings.push(`${DAYS[s.day]}：合規可排全天人力僅 ${eligible.length} 人，為維持院內至少 1 人全天留守，院外訓練暫停。`);
+        } else {
+          warnings.push(`${DAYS[s.day]}：預設院外 ${reqOutCount} 人，但為維持院內至少 1 人全天留守，今日調整為院外 ${Math.min(reqOutCount, maxOutAllowed)} 人（院內全天留守 ${eligible.length - Math.min(reqOutCount, maxOutAllowed)} 人）。`);
+        }
+      } else if (reqOutCount === 0) {
+        warnings.push(`${DAYS[s.day]}：已手動設定當日暫停院外訓練。`);
+      }
+    } else if (s.outDoc.length !== Math.min(reqOutCount, maxOutAllowed)) {
+      warnings.push(`${DAYS[s.day]}：已手動調整為院外 ${s.outDoc.length} 人（院內全天留守 ${fullDayIn.length} 人）。`);
+    }
+
+    s.outDoc.forEach(name => {
+      if (s.dutyToday.includes(name)) {
+        warnings.push(`${DAYS[s.day]}：${name} 當晚有夜間值班，請確認院外訓練返院交班時間。`);
+      }
+    });
+
+    if (fullDayIn.length === 0) {
+      warnings.push(`${DAYS[s.day]}：⚠ 院內無全天留守醫師，請手動調整。`);
+    }
+  });
+
+  const d0 = new Date(weekStart + 'T00:00:00');
+  const colH = DAYS.map((d, i) => {
+    const dd = new Date(d0); dd.setDate(d0.getDate() + i);
     return `${d}<br><span style="font-size:11px;font-weight:400;color:#999">${dd.getMonth()+1}/${dd.getDate()}</span>`;
   });
 
-  let thead=`<thead><tr><th style="text-align:left;min-width:80px">項目</th>${colH.map(h=>`<th>${h}</th>`).join('')}</tr></thead>`;
+  let thead = `<thead><tr><th style="text-align:left;min-width:80px">項目</th>${colH.map(h => `<th>${h}</th>`).join('')}</tr></thead>`;
 
-  function dash(){return '<span style="color:#ccc;font-size:12px">—</span>';}
-  const rows=[
-    {label:'院內留守',fn:(s)=>{
-      const cells=[];
-      s.inDoc.forEach(name=>{
-        let html=`<span class="badge b-in">${name}</span>`;
-        if(s.dutyToday.includes(name))html+=`<span class="badge b-duty">值班</span>`;
-        if(s.pmOffNames.includes(name))html+=`<span class="badge b-pm">pm off</span>`;
+  function dash() { return '<span style="color:#ccc;font-size:12px">—</span>'; }
+  function getDocIdx(name) { return docs.findIndex(d => d.name === name); }
+
+  const rows = [
+    { label: '院內留守', fn: (s) => {
+      const fullDayIn = s.inDoc.filter(n => !s.pmOffNames.includes(n));
+      const cells = [];
+      s.inDoc.forEach(name => {
+        const isPmOff = s.pmOffNames.includes(name);
+        const canMove = !isPmOff && fullDayIn.length > 1;
+        const canSwap = !isPmOff && fullDayIn.length === 1 && s.outDoc.length === 1;
+        const docIdx = getDocIdx(name);
+        let html = '';
+        if (canMove && docIdx !== -1) {
+          html = `<span class="badge b-in b-clickable" onclick="moveDoctorToOut(${s.day},${docIdx})" title="點擊調動至院外訓練">${name}<span class="mv-hint">↓</span></span>`;
+        } else if (canSwap && docIdx !== -1) {
+          html = `<span class="badge b-in b-clickable" onclick="moveDoctorToOut(${s.day},${docIdx})" title="點擊與院外學員（${s.outDoc[0]}）互換">${name}<span class="mv-hint">⇄</span></span>`;
+        } else {
+          const reason = isPmOff
+            ? '值班隔日 pm off，依規範須留守院內'
+            : (s.outDoc.length > 1
+              ? '須維持院內至少 1 人全天留守，請先將任一位院外學員移回院內'
+              : '當日僅 1 位可全天留守人力，依規範無法安排院外訓練');
+          html = `<span class="badge b-in b-locked" title="${reason}">${name}</span>`;
+        }
+        if (s.dutyToday.includes(name)) html += `<span class="badge b-duty">值班</span>`;
+        if (isPmOff) html += `<span class="badge b-pm">pm off</span>`;
         cells.push(`<div>${html}</div>`);
       });
-      return cells.join('')||dash();
+      return cells.join('') || dash();
     }},
-    {label:'院外訓練',fn:(s)=>{
-      return s.outDoc.map(n=>`<div><span class="badge b-out">${n}</span></div>`).join('')||`<span class="badge b-pause">暫停</span>`;
+    { label: '院外訓練', fn: (s) => {
+      return s.outDoc.map(n => {
+        const docIdx = getDocIdx(n);
+        let html = docIdx !== -1
+          ? `<span class="badge b-out b-clickable" onclick="moveDoctorToIn(${s.day},${docIdx})" title="點擊移回院內留守">${n}<span class="mv-hint">↑</span></span>`
+          : `<span class="badge b-out">${n}</span>`;
+        if (s.dutyToday.includes(n)) html += `<span class="badge b-duty">值班</span>`;
+        return `<div>${html}</div>`;
+      }).join('') || `<span class="badge b-pause">暫停</span>`;
     }},
-    {label:'夜間值班',fn:(s)=>{
-      return s.dutyToday.map(n=>`<div><span class="badge b-duty">${n}</span></div>`).join('')||dash();
+    { label: '夜間值班', fn: (s) => {
+      return s.dutyToday.map(n => `<div><span class="badge b-duty">${n}</span></div>`).join('') || dash();
     }},
   ];
 
-  let tbody='<tbody>';
-  rows.forEach(r=>{
-    tbody+=`<tr><td>${r.label}</td>`;
-    schedule.forEach(s=>{tbody+=`<td>${r.fn(s)}</td>`;});
-    tbody+='</tr>';
+  let tbody = '<tbody>';
+  rows.forEach(r => {
+    tbody += `<tr><td>${r.label}</td>`;
+    schedule.forEach(s => { tbody += `<td>${r.fn(s)}</td>`; });
+    tbody += '</tr>';
   });
-  tbody+='</tbody>';
-  document.getElementById('scheduleTable').innerHTML=thead+tbody;
+  tbody += '</tbody>';
+  document.getElementById('scheduleTable').innerHTML = thead + tbody;
 
-  const warnDiv=document.getElementById('warnings');
-  warnDiv.innerHTML=warnings.map(w=>`<div class="warning">⚠ ${w}</div>`).join('');
+  const warnDiv = document.getElementById('warnings');
+  warnDiv.innerHTML = warnings.map(w => `<div class="warning">⚠ ${w}</div>`).join('');
 
-  document.getElementById('statRow').innerHTML=docs.map(d=>`
+  document.getElementById('statRow').innerHTML = docs.map(d => `
     <div class="stat-c">
-      <div class="n">${outCount[d.name]||0}</div>
+      <div class="n">${outCount[d.name] || 0}</div>
       <div class="l">${d.name}</div>
     </div>
   `).join('');
 
-  const rs=document.getElementById('resultSection');
-  rs.style.display='block';
-  rs.scrollIntoView({behavior:'smooth',block:'start'});
+  const resetBtn = document.getElementById('resetScheduleBtn');
+  if (resetBtn) {
+    resetBtn.style.display = schedule.some(s => s.manuallyAdjusted) ? 'inline-flex' : 'none';
+  }
+
+  const rs = document.getElementById('resultSection');
+  rs.style.display = 'block';
+  if (shouldScroll) {
+    rs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function orderByRoster(names, docs) {
+  const orderMap = {};
+  docs.forEach((d, idx) => { orderMap[d.name] = idx; });
+  return [...new Set(names)].sort((a, b) => (orderMap[a] ?? 999) - (orderMap[b] ?? 999));
+}
+
+function moveDoctorToOut(dayIdx, docIdx) {
+  if (!lastSchedule) return;
+  const s = lastSchedule.schedule[dayIdx];
+  const doc = lastSchedule.docs[docIdx];
+  if (!s || !doc) return;
+  if (s.pmOffNames.includes(doc.name)) return;
+  if (s.outDoc.includes(doc.name)) return;
+
+  const fullDayIn = s.inDoc.filter(n => !s.pmOffNames.includes(n));
+  if (fullDayIn.length > 1) {
+    s.inDoc = s.inDoc.filter(n => n !== doc.name);
+    s.outDoc.push(doc.name);
+  } else if (fullDayIn.length === 1 && s.outDoc.length === 1) {
+    const prevOut = s.outDoc[0];
+    s.outDoc = [doc.name];
+    s.inDoc = s.inDoc.filter(n => n !== doc.name);
+    s.inDoc.push(prevOut);
+  } else {
+    return;
+  }
+
+  s.inDoc = orderByRoster(s.inDoc, lastSchedule.docs);
+  s.outDoc = orderByRoster(s.outDoc, lastSchedule.docs);
+  s.manuallyAdjusted = true;
+  odClearBlob();
+  renderScheduleResult(false);
+}
+
+function moveDoctorToIn(dayIdx, docIdx) {
+  if (!lastSchedule) return;
+  const s = lastSchedule.schedule[dayIdx];
+  const doc = lastSchedule.docs[docIdx];
+  if (!s || !doc) return;
+  if (!s.outDoc.includes(doc.name)) return;
+
+  s.outDoc = s.outDoc.filter(n => n !== doc.name);
+  s.inDoc = orderByRoster([...s.inDoc, doc.name], lastSchedule.docs);
+  s.manuallyAdjusted = true;
+  odClearBlob();
+  renderScheduleResult(false);
+}
+
+function resetToAutoSchedule() {
+  if (!lastSchedule || !lastSchedule.autoSnapshot) return;
+  lastSchedule.schedule = lastSchedule.autoSnapshot.map(s => ({
+    day: s.day,
+    inDoc: [...s.inDoc],
+    outDoc: [...s.outDoc],
+    pmOffNames: [...s.pmOffNames],
+    dutyToday: [...s.dutyToday],
+    manuallyAdjusted: false
+  }));
+  odClearBlob();
+  renderScheduleResult(false);
 }
 
 // ─── DOCX EXPORT ───────────────────────────────────────────────
@@ -2282,6 +2443,17 @@ const _OD = {
   scopes:   ['Files.ReadWrite', 'User.Read'],
   instance: null, account: null
 };
+
+function odClearBlob() {
+  window._odBlob = null;
+  window._odFilename = null;
+  const btn = document.getElementById('od-upload-btn');
+  if (!btn) return;
+  btn.disabled = true;
+  btn.style.opacity = '0.45';
+  const lbl = btn.querySelector('.od-label');
+  if (lbl) lbl.textContent = '先產生文件，再上傳到 OneDrive';
+}
 
 function odSetBlob(blob, filename) {
   window._odBlob = blob;
