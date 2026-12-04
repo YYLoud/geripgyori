@@ -224,6 +224,7 @@ td:first-child{font-weight:500;font-size:13px;text-align:left;background:#fafaf8
     <div style="font-size:12px;font-weight:500;color:#888;margin-bottom:8px">院外訓練次數統計</div>
     <div class="stats" id="statRow"></div>
     <p class="note">※ 系統依規則自動排班，點擊上方學員標籤即可在符合規範下手動調動，匯出 Word 時將自動套用最新名單。</p>
+    <div id="speechSummary" style="background:#FFF8EE;border:1px solid #F3D9B1;border-radius:8px;padding:9px 12px;margin-bottom:10px;font-size:12.5px;color:#7C4A03;line-height:1.5;"></div>
     <button class="export-btn" onclick="exportDocx()">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
       匯出 Word 檔案（.docx）
@@ -653,11 +654,33 @@ function renderScheduleResult(shouldScroll) {
     resetBtn.style.display = schedule.some(s => s.manuallyAdjusted) ? 'inline-flex' : 'none';
   }
 
+  updateSpeechSummary();
+
   const rs = document.getElementById('resultSection');
   rs.style.display = 'block';
   if (shouldScroll) {
     rs.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+}
+
+function updateSpeechSummary() {
+  const el = document.getElementById('speechSummary');
+  if (!el || !lastSchedule) return;
+  const wed = (lastSchedule.schedule || []).find(s => s.day === 2);
+  const presenters = (wed && Array.isArray(wed.outDoc) && wed.outDoc.length > 0)
+    ? wed.outDoc.join('、')
+    : '（週三暫停院外訓練）';
+  const topic = (document.getElementById('healthTopic')?.value || '').trim().replace(/^[『「]|[』」]$/g, '').trim() || '認識高血壓';
+  let wedDateStr = '';
+  if (lastSchedule.weekStart) {
+    const d0 = new Date(lastSchedule.weekStart + 'T00:00:00');
+    if (!isNaN(d0.getTime())) {
+      const dw = new Date(d0);
+      dw.setDate(d0.getDate() + 2);
+      wedDateStr = ` (${dw.getMonth() + 1}/${dw.getDate()})`;
+    }
+  }
+  el.innerHTML = `🎤 <strong>週三${escapeHtml(wedDateStr)} 錸工場衛教簡報</strong>：負責醫師 <strong>${escapeHtml(presenters)}</strong> ｜ 預定主題：<strong>『${escapeHtml(topic)}』</strong>`;
 }
 
 function orderByRoster(names, docs) {
@@ -2494,9 +2517,15 @@ async function exportDocx(){
 function openOutreachIGGenerator() {
   const wsVal = document.getElementById('weekStart')?.value || '';
   let month = '';
+  let wedDate = '';
   if (wsVal) {
     const d0 = new Date(wsVal + 'T00:00:00');
-    if (!isNaN(d0.getTime())) month = String(d0.getMonth() + 1);
+    if (!isNaN(d0.getTime())) {
+      month = String(d0.getMonth() + 1);
+      const dw = new Date(d0);
+      dw.setDate(d0.getDate() + 2);
+      wedDate = `${dw.getMonth() + 1}/${dw.getDate()}`;
+    }
   }
   const topic = (document.getElementById('healthTopic')?.value || '').trim().replace(/^[『「]|[』」]$/g, '').trim() || '認識高血壓';
   const rptVal = document.getElementById('reportDate')?.value || '';
@@ -2505,8 +2534,12 @@ function openOutreachIGGenerator() {
     const rd = new Date(rptVal + 'T00:00:00');
     if (!isNaN(rd.getTime())) reportDate = `${rd.getMonth() + 1}/${rd.getDate()} 上午11點`;
   }
+  const wedSched = lastSchedule?.schedule?.find(s => s.day === 2);
+  const presenter = (wedSched && Array.isArray(wedSched.outDoc) && wedSched.outDoc.length > 0)
+    ? wedSched.outDoc.join('、')
+    : '';
   try {
-    localStorage.setItem('geripgy_ig_bridge_outreach', JSON.stringify({ month, topic, reportDate }));
+    localStorage.setItem('geripgy_ig_bridge_outreach', JSON.stringify({ month, topic, reportDate, presenter, wedDate }));
   } catch (e) {}
   window.open('ig_懶人包產生器.html?from=outreach', '_blank');
 }
@@ -3128,6 +3161,7 @@ function initSchedulingRosters() {
         try {
           localStorage.setItem('geripgy_health_topic', topicInput.value);
         } catch (e) {}
+        updateSpeechSummary();
       });
     }
   }

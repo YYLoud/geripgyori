@@ -244,6 +244,41 @@ body {
   border-color: var(--text);
 }
 
+.outreach-editor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  align-items: center;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--border);
+}
+.editor-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+  background: #FAFBFD;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 0.35rem 0.65rem;
+}
+.editor-field input {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+  outline: none;
+  width: 170px;
+}
+.editor-field-sm input {
+  width: 90px;
+}
+
 /* Preview Grid */
 .preview-header {
   display: flex;
@@ -430,6 +465,22 @@ body {
           <button class="ratio-pill" data-ratio="1:1" onclick="setRatio('1:1', this)">1:1 正方形 (1080×1080)</button>
         </div>
       </div>
+    </div>
+
+    <div class="outreach-editor" id="outreachEditor" style="display:none;">
+      <span class="opt-label">🎤 院外衛教簡報資訊：</span>
+      <label class="editor-field">
+        <span>👤 簡報醫師</span>
+        <input type="text" id="outPresenterInput" placeholder="例：張汶楨" oninput="updateOutreachField('presenter', this.value)">
+      </label>
+      <label class="editor-field">
+        <span>📌 預定主題</span>
+        <input type="text" id="outTopicInput" placeholder="例：認識高血壓" oninput="updateOutreachField('topic', this.value)">
+      </label>
+      <label class="editor-field editor-field-sm">
+        <span>📅 週三日期</span>
+        <input type="text" id="outWedDateInput" placeholder="例：11/25" oninput="updateOutreachField('wedDate', this.value)">
+      </label>
     </div>
   </section>
 
@@ -962,7 +1013,29 @@ function parseOutreachDocx(xmlStr) {
   const rMatch = full.match(/成果報告[：:]\s*([^\n]+?上午\s*11\s*點)/);
   if (rMatch) reportDate = rMatch[1].trim();
 
-  return { month, topic, reportDate };
+  let presenter = '';
+  let wedDate = '';
+  const tables = body.getElementsByTagNameNS('*', 'tbl');
+  if (tables.length > 0) {
+    const rows = getTableRows(tables[0]);
+    const headerRow = rows[0] || [];
+    let wedColIdx = headerRow.findIndex(cell => cell.map(x => x.text).join('').includes('星期三'));
+    if (wedColIdx === -1 && headerRow.length >= 4) wedColIdx = 3;
+    if (wedColIdx !== -1) {
+      const hTxt = (headerRow[wedColIdx] || []).map(x => x.text).join(' ');
+      const dm = hTxt.match(/(\d{1,2}\/\d{1,2})/);
+      if (dm) wedDate = dm[1];
+      const outRow = rows.find(r => (r[0] || []).map(x => x.text).join('').includes('院外訓練'));
+      if (outRow && outRow[wedColIdx]) {
+        const names = outRow[wedColIdx]
+          .map(x => x.text.trim())
+          .filter(t => t && !t.includes('暫停'));
+        if (names.length > 0) presenter = names.join('、');
+      }
+    }
+  }
+
+  return { month, topic, reportDate, presenter, wedDate };
 }
 
 function eventSortKey(ev) {
@@ -1751,53 +1824,97 @@ function drawOutCover(out, t, pageNum, totalPages) {
   drawSlideChrome(ctx, w, h, t, `${titlePrefix}院外訓練 Orientation`, '院外訓練重點 & 簡報任務', pageNum, totalPages);
 
   const is11 = h === 1080;
-  let y = 248;
+  let y = is11 ? 240 : 248;
 
   // 機構副標卡
-  fillRoundRect(ctx, 64, y, w - 128, is11 ? 82 : 96, 20, t.bgAlt, t.cardBorder, 2);
+  const subH = is11 ? 72 : 90;
+  fillRoundRect(ctx, 64, y, w - 128, subH, 20, t.bgAlt, t.cardBorder, 2);
   ctx.fillStyle = t.primary;
   ctx.font = `800 ${is11 ? 28 : 32}px "Noto Sans TC", sans-serif`;
   ctx.textBaseline = 'middle';
-  ctx.fillText('🏥 臺北市私立貴族老人長期照顧中心（養護型）＋ 錸工場', 92, y + (is11 ? 41 : 48));
-  y += (is11 ? 102 : 124);
+  ctx.fillText('🏥 臺北市私立貴族老人長期照顧中心（養護型）＋ 錸工場', 92, y + subH / 2);
+  y += subH + (is11 ? 16 : 22);
 
   // Card 1: 週三下午錸工場衛教簡報
-  const c1H = is11 ? 305 : 395;
+  const wedLabel = (out.wedDate || '').trim() ? `${out.wedDate.trim()} (W3) 下午` : '週三下午';
+  const presenterRaw = (out.presenter || '').trim();
+  const presenterText = presenterRaw || '依週三院外訓練名單';
+  const topicText = (out.topic || '').trim().replace(/^[『「]|[』」]$/g, '').trim() || '認識高血壓';
+
+  const hlFont = `900 ${is11 ? 30 : 35}px "Noto Sans TC", sans-serif`;
+  ctx.font = hlFont;
+  const hlMaxW = w - 252;
+  const pLines = wrapText(ctx, `👤 簡報醫師：${presenterText}`, hlMaxW);
+  const tLines = wrapText(ctx, `📌 預定主題：『${topicText}』`, hlMaxW);
+  const hlLineH = is11 ? 42 : 50;
+  const hlBoxH = 16 + pLines.length * hlLineH + 6 + tLines.length * hlLineH + 12;
+
+  const f1 = `700 ${is11 ? 24 : 28}px "Noto Sans TC", sans-serif`;
+  const bLineH = is11 ? 33 : 40;
+  const bMaxW = w - 208;
+  ctx.font = f1;
+  const b1Lines = wrapText(ctx, '• 準備約 30 分鐘衛教簡報（對象：參與錸工場之長者）', bMaxW);
+  const b2Lines = wrapText(ctx, '• 參考路徑：OneDrive > PGY老年醫學參考資料 > 衛教參考資料', bMaxW);
+  const b3Lines = wrapText(ctx, '• 流程：衛教簡報 → 長者提問 → 錸工場參訪', bMaxW);
+  const bGap = is11 ? 8 : 13;
+  const bulletsH = (b1Lines.length + b2Lines.length + b3Lines.length) * bLineH + bGap * 2;
+
+  const hlTopOffset = is11 ? 70 : 88;
+  const c1H = hlTopOffset + hlBoxH + (is11 ? 14 : 20) + bulletsH + (is11 ? 16 : 24);
+
   fillRoundRect(ctx, 64, y, w - 128, c1H, 24, t.cardBg, t.cardBorder, 3);
   fillRoundRect(ctx, 64, y, 16, c1H, 8, t.primary);
-  drawBadge(ctx, '🎤 週三下午 · 錸工場衛教簡報（僅前往該 1 位）', 104, y + (is11 ? 20 : 26), t.primary, '#FFFFFF', is11 ? 25 : 28, 20, 9);
+  drawBadge(ctx, `🎤 ${wedLabel} · 錸工場衛教簡報`, 100, y + (is11 ? 16 : 22), t.primary, '#FFFFFF', is11 ? 24 : 27, 20, 8);
 
-  let ay = y + (is11 ? 84 : 104);
+  // 高亮框：簡報醫師 & 預定主題
+  const hlY = y + hlTopOffset;
+  fillRoundRect(ctx, 100, hlY, w - 196, hlBoxH, 16, t.bgAlt, t.cardBorder, 2);
   ctx.textBaseline = 'top';
+  ctx.font = hlFont;
+  let hy = hlY + 16;
+  ctx.fillStyle = presenterRaw ? t.dark : t.muted;
+  pLines.forEach(line => {
+    ctx.fillText(line, 122, hy);
+    hy += hlLineH;
+  });
+  hy += 6;
   ctx.fillStyle = t.primary;
-  ctx.font = `900 ${is11 ? 34 : 40}px "Noto Sans TC", sans-serif`;
-  ctx.fillText(`📌 主題：『${out.topic}』`, 104, ay);
-  ay += (is11 ? 56 : 70);
+  tLines.forEach(line => {
+    ctx.fillText(line, 122, hy);
+    hy += hlLineH;
+  });
 
-  const f1 = `700 ${is11 ? 26 : 30}px "Noto Sans TC", sans-serif`;
-  const h1 = drawWrappedText(ctx, '• 準備約 30 分鐘衛教簡報（對象：參與錸工場之長者）', 104, ay, w - 208, is11 ? 36 : 44, t.dark, f1);
-  ay += h1 + (is11 ? 10 : 16);
-  const h2 = drawWrappedText(ctx, '• 參考路徑：OneDrive > PGY老年醫學參考資料 > 衛教參考資料', 104, ay, w - 208, is11 ? 36 : 44, t.muted, f1);
-  ay += h2 + (is11 ? 10 : 16);
-  drawWrappedText(ctx, '• 流程：衛教簡報 → 長者提問 → 錸工場參訪', 104, ay, w - 208, is11 ? 36 : 44, t.secondary, `800 ${is11 ? 26 : 30}px "Noto Sans TC", sans-serif`);
-  y += c1H + (is11 ? 20 : 28);
+  let ay = hlY + hlBoxH + (is11 ? 14 : 20);
+  ctx.font = f1;
+  ctx.fillStyle = t.dark;
+  b1Lines.forEach(l => { ctx.fillText(l, 104, ay); ay += bLineH; });
+  ay += bGap;
+  ctx.fillStyle = t.muted;
+  b2Lines.forEach(l => { ctx.fillText(l, 104, ay); ay += bLineH; });
+  ay += bGap;
+  ctx.fillStyle = t.secondary;
+  ctx.font = `800 ${is11 ? 24 : 28}px "Noto Sans TC", sans-serif`;
+  b3Lines.forEach(l => { ctx.fillText(l, 104, ay); ay += bLineH; });
+
+  y += c1H + (is11 ? 18 : 26);
 
   // Card 2: 成果報告
-  const c2H = h - y - 88;
+  const c2H = h - y - 82;
   fillRoundRect(ctx, 64, y, w - 128, c2H, 24, t.cardBg, t.cardBorder, 3);
   fillRoundRect(ctx, 64, y, 16, c2H, 8, t.secondary);
-  drawBadge(ctx, '💻 成果報告（線上會議）', 104, y + (is11 ? 20 : 26), t.secondary, '#FFFFFF', is11 ? 25 : 28, 20, 9);
+  drawBadge(ctx, '💻 成果報告（線上會議）', 100, y + (is11 ? 18 : 24), t.secondary, '#FFFFFF', is11 ? 24 : 27, 20, 8);
 
-  let by = y + (is11 ? 82 : 102);
+  let by = y + (is11 ? 74 : 96);
   ctx.fillStyle = t.secondary;
-  ctx.font = `900 ${is11 ? 32 : 38}px "Noto Sans TC", sans-serif`;
-  ctx.fillText(`📅 時間：${out.reportDate}`, 104, by);
-  by += (is11 ? 52 : 66);
-  drawWrappedText(ctx, '• 每人準備約 10 分鐘「院外訓練心得」簡報與其他成員分享', 104, by, w - 208, is11 ? 36 : 44, t.dark, f1);
-  by += (is11 ? 52 : 68);
+  ctx.font = `900 ${is11 ? 30 : 36}px "Noto Sans TC", sans-serif`;
+  ctx.fillText(`📅 時間：${out.reportDate}`, 100, by);
+  by += (is11 ? 46 : 62);
+  const f2 = `700 ${is11 ? 24 : 28}px "Noto Sans TC", sans-serif`;
+  const r1H = drawWrappedText(ctx, '• 每人準備約 10 分鐘「院外訓練心得」簡報與其他成員分享', 100, by, w - 196, is11 ? 34 : 42, t.dark, f2);
+  by += r1H + (is11 ? 10 : 16);
   ctx.fillStyle = t.muted;
-  ctx.font = `700 ${is11 ? 25 : 29}px "Noto Sans TC", sans-serif`;
-  ctx.fillText('• 採視訊會議形式，請自備可視訊設備（屆時提供會議連結）', 104, by);
+  ctx.font = `700 ${is11 ? 23 : 27}px "Noto Sans TC", sans-serif`;
+  ctx.fillText('• 採視訊會議形式，請自備可視訊設備（屆時提供會議連結）', 100, by);
 
   return canvas.toDataURL('image/png');
 }
@@ -2037,13 +2154,37 @@ async function handleFile(file, type) {
     } else {
       state.outreach = parseOutreachDocx(xml);
       document.getElementById('dz-out').classList.add('loaded');
-      document.getElementById('status-out').textContent = `✓ 已載入 ${state.outreach.month ? state.outreach.month + '月 ' : ''}院外訓練 Orientation（已自動排除行程表）`;
+      document.getElementById('status-out').textContent = `✓ 已載入 ${state.outreach.month ? state.outreach.month + '月 ' : ''}院外訓練（簡報：${state.outreach.presenter || '未指定'}｜主題：${state.outreach.topic}）`;
+      syncOutreachEditor();
     }
     renderAllSlides();
   } catch (err) {
     alert('解析檔案失敗：' + err.message);
     console.error(err);
   }
+}
+
+function syncOutreachEditor() {
+  const ed = document.getElementById('outreachEditor');
+  if (!ed) return;
+  if (!state.outreach) {
+    ed.style.display = 'none';
+    return;
+  }
+  ed.style.display = 'flex';
+  const pEl = document.getElementById('outPresenterInput');
+  const tEl = document.getElementById('outTopicInput');
+  const wEl = document.getElementById('outWedDateInput');
+  if (pEl) pEl.value = state.outreach.presenter || '';
+  if (tEl) tEl.value = state.outreach.topic || '';
+  if (wEl) wEl.value = state.outreach.wedDate || '';
+}
+
+function updateOutreachField(field, val) {
+  if (!state.outreach) return;
+  state.outreach[field] = val;
+  document.getElementById('status-out').textContent = `✓ 已載入 ${state.outreach.month ? state.outreach.month + '月 ' : ''}院外訓練（簡報：${(state.outreach.presenter || '').trim() || '未指定'}｜主題：${(state.outreach.topic || '').trim() || '認識高血壓'}）`;
+  renderAllSlides();
 }
 
 function bindDropzone(dzId, inputId, type) {
@@ -2097,6 +2238,8 @@ function loadDemoData() {
   };
   state.outreach = {
     month: '11',
+    wedDate: '11/25',
+    presenter: '張汶楨',
     topic: '認識肌少症與預防跌倒',
     reportDate: '11/27 上午11點'
   };
@@ -2105,7 +2248,8 @@ function loadDemoData() {
   document.getElementById('dz-sch').classList.add('loaded');
   document.getElementById('status-sch').textContent = '✓ 範例：115年10月 教學活動表';
   document.getElementById('dz-out').classList.add('loaded');
-  document.getElementById('status-out').textContent = '✓ 範例：11月 院外訓練 Orientation';
+  document.getElementById('status-out').textContent = '✓ 範例：11月 院外訓練（簡報：張汶楨｜主題：認識肌少症與預防跌倒）';
+  syncOutreachEditor();
   renderAllSlides();
 }
 
@@ -2142,7 +2286,8 @@ function loadDemoData() {
         const d = JSON.parse(raw);
         state.outreach = d;
         document.getElementById('dz-out').classList.add('loaded');
-        document.getElementById('status-out').textContent = `✓ 已自動匯入 ${d.month ? d.month + '月 ' : ''}院外訓練 Orientation`;
+        document.getElementById('status-out').textContent = `✓ 已自動匯入 ${d.month ? d.month + '月 ' : ''}院外訓練（簡報：${d.presenter || '未指定'}｜主題：${d.topic || '認識高血壓'}）`;
+        syncOutreachEditor();
       }
     } catch (e) {}
   }
