@@ -278,6 +278,27 @@ body {
 .editor-field-sm input {
   width: 90px;
 }
+.editor-field-wide {
+  flex: 1 1 100%;
+  align-items: flex-start;
+}
+.editor-field-wide span {
+  padding-top: 0.2rem;
+  white-space: nowrap;
+}
+.editor-field textarea {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+  outline: none;
+  resize: vertical;
+  min-height: 44px;
+  line-height: 1.45;
+}
 
 /* Preview Grid */
 .preview-header {
@@ -480,6 +501,10 @@ body {
       <label class="editor-field editor-field-sm">
         <span>📅 週三日期</span>
         <input type="text" id="outWedDateInput" placeholder="例：11/25" oninput="updateOutreachField('wedDate', this.value)">
+      </label>
+      <label class="editor-field editor-field-wide">
+        <span>📆 各醫師外訓日期</span>
+        <textarea id="outDoctorDaysInput" rows="2" placeholder="每行一位醫師，例：張汶楨：11/23(一)、11/26(四)" oninput="updateOutreachDoctorDays(this.value)"></textarea>
       </label>
     </div>
   </section>
@@ -1015,17 +1040,20 @@ function parseOutreachDocx(xmlStr) {
 
   let presenter = '';
   let wedDate = '';
+  const doctorDays = [];
   const tables = body.getElementsByTagNameNS('*', 'tbl');
   if (tables.length > 0) {
     const rows = getTableRows(tables[0]);
     const headerRow = rows[0] || [];
     let wedColIdx = headerRow.findIndex(cell => cell.map(x => x.text).join('').includes('星期三'));
     if (wedColIdx === -1 && headerRow.length >= 4) wedColIdx = 3;
+    const outRow = rows.find(r => (r[0] || []).map(x => x.text).join('').includes('院外訓練'));
+    const inRow  = rows.find(r => (r[0] || []).map(x => x.text).join('').includes('院內留守'));
+
     if (wedColIdx !== -1) {
       const hTxt = (headerRow[wedColIdx] || []).map(x => x.text).join(' ');
       const dm = hTxt.match(/(\d{1,2}\/\d{1,2})/);
       if (dm) wedDate = dm[1];
-      const outRow = rows.find(r => (r[0] || []).map(x => x.text).join('').includes('院外訓練'));
       if (outRow && outRow[wedColIdx]) {
         const names = outRow[wedColIdx]
           .map(x => x.text.trim())
@@ -1033,9 +1061,37 @@ function parseOutreachDocx(xmlStr) {
         if (names.length > 0) presenter = names.join('、');
       }
     }
+
+    const dowChars = ['一', '二', '三', '四', '五'];
+    const docMap = new Map();
+    const maxCol = Math.min(5, headerRow.length - 1);
+    for (let c = 1; c <= maxCol; c++) {
+      const hTxt = (headerRow[c] || []).map(x => x.text).join(' ');
+      const dm = hTxt.match(/(\d{1,2}\/\d{1,2})/);
+      const wm = hTxt.match(/星期([一二三四五])/);
+      const dowCh = wm ? wm[1] : dowChars[c - 1];
+      const dayLbl = dm ? `${dm[1]}(${dowCh})` : `星期${dowCh}`;
+
+      if (inRow && inRow[c]) {
+        inRow[c].forEach(x => {
+          const nm = x.text.replace(/\(pm\s*off\)/gi, '').trim();
+          if (nm && nm !== '—' && !docMap.has(nm)) docMap.set(nm, []);
+        });
+      }
+      if (outRow && outRow[c]) {
+        outRow[c].forEach(x => {
+          const nm = x.text.trim();
+          if (nm && !nm.includes('暫停')) {
+            if (!docMap.has(nm)) docMap.set(nm, []);
+            docMap.get(nm).push(dayLbl);
+          }
+        });
+      }
+    }
+    docMap.forEach((days, name) => doctorDays.push({ name, days }));
   }
 
-  return { month, topic, reportDate, presenter, wedDate };
+  return { month, topic, reportDate, presenter, wedDate, doctorDays };
 }
 
 function eventSortKey(ev) {
@@ -1238,6 +1294,7 @@ function buildSlidesList() {
   // --- C. 院外訓練 Orientation 頁面（排除行程表圖片與表格） ---
   if (state.outreach) {
     const out = state.outreach;
+    list.push({ id: 'out-roster',    title: '院外訓練排班名單 & 出勤規範', draw: (p, tot) => drawOutRoster(out, t, p, tot) });
     list.push({ id: 'out-cover',     title: '院外訓練重點 & 簡報任務', draw: (p, tot) => drawOutCover(out, t, p, tot) });
     list.push({ id: 'out-topics',    title: '院外注意事項 & 10大重點', draw: (p, tot) => drawOutTopics(out, t, p, tot) });
     list.push({ id: 'out-locations', title: '院外機構地點 & 交通指引', draw: (p, tot) => drawOutLocations(out, t, p, tot) });
@@ -1818,6 +1875,104 @@ function drawSchClinic(sch, sessions, suffix, t, pageNum, totalPages) {
   return canvas.toDataURL('image/png');
 }
 
+function drawOutRoster(out, t, pageNum, totalPages) {
+  const { canvas, ctx, w, h } = createCanvas();
+  const titlePrefix = out.month ? `${out.month}月 ` : '';
+  drawSlideChrome(ctx, w, h, t, `${titlePrefix}院外訓練 Orientation`, '各醫師外訓日期 & 出勤規範', pageNum, totalPages);
+
+  const is11 = h === 1080;
+  let y = is11 ? 236 : 246;
+  const list = Array.isArray(out.doctorDays) ? out.doctorDays : [];
+
+  // Card 1: 各醫師院外訓練排班日
+  const count = list.length;
+  const compact = count >= 5 || (is11 && count >= 4);
+  const rowFont = `800 ${compact ? (is11 ? 23 : 27) : (is11 ? 26 : 31)}px "Noto Sans TC", sans-serif`;
+  const dayFont = `800 ${compact ? (is11 ? 22 : 26) : (is11 ? 25 : 30)}px "Noto Sans TC", sans-serif`;
+  const lineH = compact ? (is11 ? 30 : 36) : (is11 ? 34 : 42);
+  const rowPadY = compact ? (is11 ? 9 : 13) : (is11 ? 12 : 16);
+  const rowGap = compact ? (is11 ? 8 : 11) : (is11 ? 10 : 14);
+  const nameColW = is11 ? 175 : 200;
+  const dayMaxW = w - 196 - nameColW - 44;
+
+  const rowLayouts = list.map(item => {
+    const daysText = (item.days && item.days.length > 0) ? item.days.join('、') : '無（全週院內）';
+    ctx.font = dayFont;
+    const dLines = wrapText(ctx, daysText, dayMaxW);
+    const rH = Math.max(lineH, dLines.length * lineH) + rowPadY * 2;
+    return { name: item.name, dLines, hasDays: !!(item.days && item.days.length > 0), rH };
+  });
+
+  const c1HeaderH = is11 ? 66 : 82;
+  const c1BodyH = count > 0
+    ? rowLayouts.reduce((acc, r) => acc + r.rH, 0) + rowGap * (count - 1)
+    : (is11 ? 74 : 96);
+  const c1H = c1HeaderH + c1BodyH + (is11 ? 18 : 24);
+
+  fillRoundRect(ctx, 64, y, w - 128, c1H, 24, t.cardBg, t.cardBorder, 3);
+  fillRoundRect(ctx, 64, y, 16, c1H, 8, t.primary);
+  drawBadge(ctx, '📅 本週各醫師院外訓練日期', 100, y + (is11 ? 16 : 20), t.primary, '#FFFFFF', is11 ? 23 : 27, 18, 8);
+
+  let ry = y + c1HeaderH;
+  if (count > 0) {
+    rowLayouts.forEach(item => {
+      fillRoundRect(ctx, 100, ry, w - 196, item.rH, 14, t.bgAlt, t.cardBorder, 2);
+      ctx.textBaseline = 'top';
+      ctx.font = rowFont;
+      ctx.fillStyle = t.dark;
+      ctx.fillText(`👤 ${item.name}`, 120, ry + rowPadY);
+
+      ctx.font = dayFont;
+      ctx.fillStyle = item.hasDays ? t.primary : t.muted;
+      let dy = ry + rowPadY;
+      item.dLines.forEach(line => {
+        ctx.fillText(line, 120 + nameColW, dy);
+        dy += lineH;
+      });
+      ry += item.rH + rowGap;
+    });
+  } else {
+    ctx.textBaseline = 'top';
+    ctx.font = `700 ${is11 ? 24 : 28}px "Noto Sans TC", sans-serif`;
+    ctx.fillStyle = t.muted;
+    drawWrappedText(ctx, '請參閱群組公告或 Word 行程表（於排班系統產生排班表後可自動帶入）', 100, ry + 8, w - 200, is11 ? 34 : 42, t.muted, `700 ${is11 ? 24 : 28}px "Noto Sans TC", sans-serif`);
+  }
+
+  y += c1H + (is11 ? 16 : 24);
+
+  // Card 2: 出勤與臨床工作規範提醒
+  const c2H = h - y - 82;
+  fillRoundRect(ctx, 64, y, w - 128, c2H, 24, t.cardBg, t.accent, 3);
+  fillRoundRect(ctx, 64, y, 16, c2H, 8, t.accent);
+  drawBadge(ctx, '⚠️ 院外訓練出勤規範（請務必遵守）', 100, y + (is11 ? 16 : 20), t.accent, '#FFFFFF', is11 ? 23 : 27, 18, 8);
+
+  const availC2 = c2H - (is11 ? 74 : 92);
+  const tightC2 = availC2 < 270;
+  const leadFont = `800 ${tightC2 ? 22 : (is11 ? 24 : 29)}px "Noto Sans TC", sans-serif`;
+  const ruleFont = `700 ${tightC2 ? 21 : (is11 ? 23 : 28)}px "Noto Sans TC", sans-serif`;
+  const ruleLH = tightC2 ? 29 : (is11 ? 33 : 42);
+  const ruleGap = tightC2 ? 6 : (is11 ? 10 : 16);
+
+  let ny = y + (is11 ? 68 : 84);
+  ctx.textBaseline = 'top';
+  ctx.font = leadFont;
+  ctx.fillStyle = t.dark;
+  ctx.fillText('有被安排參與院外訓練者：', 100, ny);
+  ny += (tightC2 ? 32 : (is11 ? 38 : 48));
+
+  const rules = [
+    { text: '• 若該時段沒有院外訓練：請在院內繼續臨床照顧工作', color: t.dark },
+    { text: '• 若該時段有院外訓練：請完整參與院外訓練活動，勿遲到早退', color: t.accent },
+    { text: '• 實際行程請醫師閱覽 Word 文件版本，以了解完整流程與時間', color: t.primary }
+  ];
+  rules.forEach(r => {
+    const usedH = drawWrappedText(ctx, r.text, 100, ny, w - 200, ruleLH, r.color, ruleFont);
+    ny += usedH + ruleGap;
+  });
+
+  return canvas.toDataURL('image/png');
+}
+
 function drawOutCover(out, t, pageNum, totalPages) {
   const { canvas, ctx, w, h } = createCanvas();
   const titlePrefix = out.month ? `${out.month}月 ` : '';
@@ -2175,15 +2330,34 @@ function syncOutreachEditor() {
   const pEl = document.getElementById('outPresenterInput');
   const tEl = document.getElementById('outTopicInput');
   const wEl = document.getElementById('outWedDateInput');
+  const dEl = document.getElementById('outDoctorDaysInput');
   if (pEl) pEl.value = state.outreach.presenter || '';
   if (tEl) tEl.value = state.outreach.topic || '';
   if (wEl) wEl.value = state.outreach.wedDate || '';
+  if (dEl) {
+    const list = Array.isArray(state.outreach.doctorDays) ? state.outreach.doctorDays : [];
+    dEl.value = list.map(item => `${item.name}：${(item.days && item.days.length > 0) ? item.days.join('、') : '無（全週院內）'}`).join('\n');
+  }
 }
 
 function updateOutreachField(field, val) {
   if (!state.outreach) return;
   state.outreach[field] = val;
   document.getElementById('status-out').textContent = `✓ 已載入 ${state.outreach.month ? state.outreach.month + '月 ' : ''}院外訓練（簡報：${(state.outreach.presenter || '').trim() || '未指定'}｜主題：${(state.outreach.topic || '').trim() || '認識高血壓'}）`;
+  renderAllSlides();
+}
+
+function updateOutreachDoctorDays(val) {
+  if (!state.outreach) return;
+  const lines = String(val || '').split('\n').map(l => l.trim()).filter(Boolean);
+  state.outreach.doctorDays = lines.map(line => {
+    const idx = line.search(/[：:]/);
+    if (idx === -1) return { name: line, days: [] };
+    const name = line.slice(0, idx).trim();
+    const rest = line.slice(idx + 1).trim();
+    const days = (!rest || rest.includes('無') || rest === '-') ? [] : rest.split(/[、,，]+/).map(s => s.trim()).filter(Boolean);
+    return { name, days };
+  }).filter(x => x.name);
   renderAllSlides();
 }
 
@@ -2241,7 +2415,12 @@ function loadDemoData() {
     wedDate: '11/25',
     presenter: '張汶楨',
     topic: '認識肌少症與預防跌倒',
-    reportDate: '11/27 上午11點'
+    reportDate: '11/27 上午11點',
+    doctorDays: [
+      { name: '張汶楨', days: ['11/23(一)', '11/25(三)'] },
+      { name: '何權',   days: ['11/24(二)', '11/27(五)'] },
+      { name: '呂宗倫', days: ['11/26(四)'] }
+    ]
   };
   document.getElementById('dz-ori').classList.add('loaded');
   document.getElementById('status-ori').textContent = '✓ 範例：115年11月 Orientation 手冊';

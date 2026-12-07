@@ -1292,6 +1292,32 @@ const DOC_AFTER  = `
       
       
     </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="ListParagraph"/>
+        <w:numPr>
+          <w:ilvl w:val="0"/>
+          <w:numId w:val="20"/>
+        </w:numPr>
+        <w:spacing w:before="100"/>
+        <w:ind w:leftChars="0"/>
+        <w:rPr>
+          <w:rFonts w:ascii="Times" w:eastAsia="標楷體" w:hAnsi="Times"/>
+          <w:color w:val="000000"/>
+          <w:szCs w:val="24"/>
+        </w:rPr>
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times" w:eastAsia="標楷體" w:hAnsi="Times" w:hint="eastAsia"/>
+          <w:b/>
+          <w:bCs/>
+          <w:color w:val="C00000"/>
+          <w:szCs w:val="24"/>
+        </w:rPr>
+        <w:t>有被安排參與院外訓練者，若該時段沒有院外訓練，請在院內繼續臨床照顧工作；若該時段有院外訓練，請完整參與院外訓練活動，勿遲到早退，並請醫師閱覽文件版本以了解院外訓練實際行程。</w:t>
+      </w:r>
+    </w:p>
     <w:p w14:paraId="4A4F72B3" w14:textId="19FDFDD3" w:rsidR="00E032BB" w:rsidRDefault="005C6443" w:rsidP="00731B3A">
       <w:pPr>
         <w:pStyle w:val="ListParagraph"/>
@@ -2538,8 +2564,23 @@ function openOutreachIGGenerator() {
   const presenter = (wedSched && Array.isArray(wedSched.outDoc) && wedSched.outDoc.length > 0)
     ? wedSched.outDoc.join('、')
     : '';
+  const doctorDays = [];
+  if (lastSchedule && Array.isArray(lastSchedule.docs) && Array.isArray(lastSchedule.schedule) && lastSchedule.weekStart) {
+    const baseD = new Date(lastSchedule.weekStart + 'T00:00:00');
+    lastSchedule.docs.forEach(doc => {
+      const days = [];
+      lastSchedule.schedule.forEach(s => {
+        if ((s.outDoc || []).includes(doc.name)) {
+          const dd = new Date(baseD);
+          dd.setDate(baseD.getDate() + s.day);
+          days.push(`${dd.getMonth() + 1}/${dd.getDate()}(${DAYS_SHORT[s.day]})`);
+        }
+      });
+      doctorDays.push({ name: doc.name, days });
+    });
+  }
   try {
-    localStorage.setItem('geripgy_ig_bridge_outreach', JSON.stringify({ month, topic, reportDate, presenter, wedDate }));
+    localStorage.setItem('geripgy_ig_bridge_outreach', JSON.stringify({ month, topic, reportDate, presenter, wedDate, doctorDays }));
   } catch (e) {}
   window.open('ig_懶人包產生器.html?from=outreach', '_blank');
 }
