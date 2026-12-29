@@ -24253,8 +24253,28 @@ async function handleGenerate() {
 function saveOrientationBridge(year, month, hasOutreach) {
   try {
     localStorage.setItem('geripgy_ig_bridge_orientation', JSON.stringify({ year, month, hasOutreach }));
+    const mCode = String(parseInt(year, 10) * 100 + parseInt(month, 10));
+    const mapRaw = localStorage.getItem('geripgy_outreach_by_month');
+    const map = mapRaw ? JSON.parse(mapRaw) : {};
+    map[mCode] = !!hasOutreach;
+    localStorage.setItem('geripgy_outreach_by_month', JSON.stringify(map));
   } catch (e) {}
 }
+
+function syncCurrentOutreachSelection() {
+  const year = document.getElementById('year')?.value;
+  const month = document.getElementById('month')?.value;
+  const checked = document.querySelector('input[name="outreach"]:checked');
+  if (!year || !month || !checked) return;
+  saveOrientationBridge(year, month, checked.value === 'yes');
+}
+
+document.querySelectorAll('input[name="outreach"]').forEach(el => {
+  el.addEventListener('change', syncCurrentOutreachSelection);
+});
+document.getElementById('year')?.addEventListener('change', syncCurrentOutreachSelection);
+document.getElementById('month')?.addEventListener('change', syncCurrentOutreachSelection);
+syncCurrentOutreachSelection();
 
 function openIGGenerator() {
   const year  = document.getElementById('year').value || '115';

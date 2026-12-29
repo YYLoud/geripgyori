@@ -37,7 +37,7 @@ body {
 
 .container {
   width: 100%;
-  max-width: 860px;
+  max-width: 1120px;
   margin: 0 auto;
 }
 
@@ -353,6 +353,265 @@ body {
   border: 1px solid var(--border);
 }
 
+.emp-pill {
+  background: #EEF2FF;
+  color: #3730A3;
+  border: 1px solid #C7D2FE;
+  cursor: pointer;
+}
+.emp-pill:hover { background: #E0E7FF; }
+
+.email-pill {
+  background: #FFF7ED;
+  color: #9A3412;
+  border: 1px solid #FED7AA;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.email-pill:hover { background: #FFEDD5; }
+.doctor-card .email-pill {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.btn-outlook {
+  background: #0078D4;
+  color: #fff;
+  border: none;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.15s;
+}
+.btn-outlook:hover { background: #106EBE; }
+
+.onedrive-panel {
+  margin-top: 0.9rem;
+  background: #fff;
+  border: 1px solid #BFDBFE;
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+}
+.onedrive-panel-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 0.55rem;
+}
+.onedrive-panel-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #1E40AF;
+}
+.onedrive-mini-btn {
+  background: #EFF6FF;
+  color: #1D4ED8;
+  border: 1px solid #BFDBFE;
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+.onedrive-mini-btn:hover { background: #DBEAFE; }
+.onedrive-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.onedrive-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  padding: 5px 8px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 6px;
+}
+.onedrive-name { font-weight: 700; color: var(--dark); min-width: 72px; }
+.onedrive-emp { font-family: 'JetBrains Mono', monospace; font-weight: 600; color: #3730A3; }
+.onedrive-acct { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--muted); }
+
+/* Email Modal */
+.email-modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(13, 27, 42, 0.5);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.email-modal {
+  background: #fff;
+  border-radius: 14px;
+  padding: 1.4rem 1.5rem;
+  width: 680px;
+  max-width: 96vw;
+  max-height: 92vh;
+  overflow-y: auto;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.25);
+}
+.email-modal h3 {
+  font-size: 1.05rem;
+  color: var(--dark);
+  margin: 0;
+}
+.email-field { margin-top: 0.85rem; }
+.email-field-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 4px;
+  gap: 8px;
+}
+.email-input, .email-textarea {
+  width: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 11px;
+  font-family: inherit;
+  font-size: 0.86rem;
+  color: var(--text);
+  background: #FAFBFD;
+  outline: none;
+}
+.email-input:focus, .email-textarea:focus {
+  border-color: #0078D4;
+  background: #fff;
+}
+.email-textarea {
+  resize: vertical;
+  line-height: 1.65;
+  min-height: 230px;
+}
+.outreach-toggle {
+  display: inline-flex;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.outreach-toggle button {
+  padding: 5px 14px;
+  border: none;
+  background: #fff;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.outreach-toggle button.active {
+  background: var(--primary);
+  color: #fff;
+}
+.email-notice {
+  margin-top: 0.7rem;
+  background: #FFF8EE;
+  border: 1px solid #F3D999;
+  color: #92400E;
+  border-radius: 8px;
+  padding: 7px 11px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+.email-btn-row {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+/* Line QR Code Panel */
+.qr-panel {
+  margin-top: 0.85rem;
+  background: #F0FDF4;
+  border: 1px solid #BBF7D0;
+  border-radius: 10px;
+  padding: 0.8rem 1rem;
+}
+.qr-panel-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 0.55rem;
+}
+.qr-panel-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #166534;
+}
+.qr-drop {
+  border: 1.5px dashed #86EFAC;
+  border-radius: 8px;
+  padding: 0.9rem;
+  text-align: center;
+  font-size: 0.8rem;
+  color: #166534;
+  background: #FFFFFF;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.qr-drop:hover, .qr-drop.dragover {
+  background: #DCFCE7;
+  border-color: #22C55E;
+}
+.qr-preview-wrap {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.qr-preview-img {
+  width: 148px;
+  height: 148px;
+  object-fit: contain;
+  background: #fff;
+  border: 1px solid #BBF7D0;
+  border-radius: 8px;
+  padding: 4px;
+}
+.qr-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 180px;
+}
+.btn-qr-copy {
+  background: #16A34A;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  align-self: flex-start;
+}
+.btn-qr-copy:hover { background: #15803D; }
+
 /* Table view */
 .schedule-table {
   width: 100%;
@@ -367,6 +626,7 @@ body {
   text-align: left;
   font-weight: 500;
   letter-spacing: 0.03em;
+  white-space: nowrap;
 }
 
 .schedule-table th:first-child { border-radius: 0; }
@@ -642,6 +902,33 @@ function parseExcel(buffer) {
     }
   }
 
+  // 1b. Fallback: check 基本資料 sheet for missing emails
+  const basicSheetName = wb.SheetNames.find(n => n.includes('基本資料'));
+  if (basicSheetName) {
+    const wsBasic = wb.Sheets[basicSheetName];
+    const rawBasic = XLSX.utils.sheet_to_json(wsBasic, { header: 1, defval: null });
+    if (rawBasic.length > 1) {
+      const bHdr = rawBasic[0] || [];
+      const bNameCol = bHdr.findIndex(v => v != null && String(v).includes('姓名'));
+      const bEmailCol = bHdr.findIndex(v => v != null && String(v).toUpperCase().includes('MAIL'));
+      if (bNameCol !== -1 && bEmailCol !== -1) {
+        for (let j = 1; j < rawBasic.length; j++) {
+          const bRow = rawBasic[j];
+          if (!bRow || !bRow[bNameCol]) continue;
+          const bRawName = String(bRow[bNameCol]).trim();
+          const bClean = extractCleanDoctorName(bRawName);
+          const bEmail = bRow[bEmailCol] != null ? String(bRow[bEmailCol]).trim() : '';
+          if (!bEmail) continue;
+          if (!contactMap[bClean]) {
+            contactMap[bClean] = { code: '', phone: '', empId: '', email: bEmail };
+          } else if (!contactMap[bClean].email) {
+            contactMap[bClean].email = bEmail;
+          }
+        }
+      }
+    }
+  }
+
   // 2. Find schedule sheet
   const scheduleSheetName = wb.SheetNames.find(n => n.includes('班表') || n.includes('全'));
   if (!scheduleSheetName) {
@@ -706,7 +993,7 @@ function parseExcel(buffer) {
     if (!cleanName || cleanName.includes('學年度') || cleanName === '學員姓名' || cleanName === '月份/科別' || cleanName === '老醫' || (!program && !scheduleEmpId)) continue;
 
     let contact = findContactInfo(rawName, contactMap);
-    if (!contact.phone && !contact.code && scheduleEmpId && contactByEmpId[scheduleEmpId]) {
+    if (scheduleEmpId && contactByEmpId[scheduleEmpId] && (!contact.email || (!contact.phone && !contact.code))) {
       contact = contactByEmpId[scheduleEmpId];
     }
 
@@ -848,8 +1135,9 @@ function renderAllMonths() {
         <div class="month-card">
           <div class="month-header">
             <h3>${monthCodeToName(m)}</h3>
-            <div style="display:flex;align-items:center;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span class="doctor-count">${doctors.length} 位醫師</span>
+              <button class="btn-outlook" onclick="openWelcomeEmailModal('${m}')">✉️ 寄送歡迎信 (Outlook)</button>
               <button onclick="copyDoctorListToScheduling('${m}')" style="background:var(--gold);color:#fff;border:none;padding:4px 10px;border-radius:6px;font-size:0.75rem;cursor:pointer;font-family:inherit;font-weight:600;">📋 複製帶入院外排班</button>
             </div>
           </div>
@@ -867,6 +1155,8 @@ function renderAllMonths() {
             <tr>
               <th>月份</th>
               <th>姓名</th>
+              <th>員編</th>
+              <th>E-mail</th>
               <th>簡碼</th>
               <th>手機</th>
               <th>學程</th>
@@ -881,9 +1171,11 @@ function renderAllMonths() {
                 return `
                   <tr>
                     ${i === 0 ? `<td rowspan="${doctors.length}" style="font-weight:600;color:var(--primary);white-space:nowrap;">${monthCodeToShort(m)}</td>` : ''}
-                    <td style="font-weight:600;">${d.name}</td>
-                    <td>${d.code ? `<span class="contact-pill code-pill">📞 ${d.code}</span>` : '<span style="color:var(--muted);">-</span>'}</td>
-                    <td>${d.phone ? `<a href="tel:${d.phone}" class="contact-pill phone-pill">📱 ${d.phone}</a>` : '<span style="color:var(--muted);">-</span>'}</td>
+                    <td style="font-weight:600;white-space:nowrap;">${d.name}</td>
+                    <td style="white-space:nowrap;">${d.empId ? `<span class="contact-pill emp-pill" onclick="copySimpleText('${escAttr(d.empId)}','員編')" title="點擊複製員編">${d.empId}</span>` : '<span style="color:var(--muted);">-</span>'}</td>
+                    <td style="white-space:nowrap;font-size:0.78rem;">${d.email ? `<span class="contact-pill email-pill" onclick="copySimpleText('${escAttr(d.email)}','Email')" title="點擊複製 Email">${d.email}</span>` : '<span style="color:var(--muted);">-</span>'}</td>
+                    <td style="white-space:nowrap;">${d.code ? `<span class="contact-pill code-pill">📞 ${d.code}</span>` : '<span style="color:var(--muted);">-</span>'}</td>
+                    <td style="white-space:nowrap;">${d.phone ? `<a href="tel:${d.phone}" class="contact-pill phone-pill">📱 ${d.phone}</a>` : '<span style="color:var(--muted);">-</span>'}</td>
                     <td style="font-size:0.8rem;color:var(--muted);">${d.program}</td>
                     <td><span class="track-badge track-${track}">${getTrackFull(track)}</span></td>
                   </tr>
@@ -918,11 +1210,15 @@ function renderSingleMonth(month) {
     <div class="selected-month-view">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;flex-wrap:wrap;gap:8px;">
         <h3 style="margin:0;">⭐ ${monthCodeToName(month)}　共 ${doctors.length} 位醫師</h3>
-        <button onclick="copyDoctorListToScheduling('${month}')" style="background:var(--gold);color:#fff;border:none;padding:5px 12px;border-radius:6px;font-size:0.8rem;cursor:pointer;font-family:inherit;font-weight:600;box-shadow:0 2px 5px rgba(0,0,0,0.1);">📋 複製名單帶入院外訓練排班</button>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button class="btn-outlook" onclick="openWelcomeEmailModal('${month}')">✉️ 寄送歡迎信 (Outlook)</button>
+          <button onclick="copyDoctorListToScheduling('${month}')" style="background:var(--gold);color:#fff;border:none;padding:5px 12px;border-radius:6px;font-size:0.8rem;cursor:pointer;font-family:inherit;font-weight:600;box-shadow:0 2px 5px rgba(0,0,0,0.1);">📋 複製名單帶入院外訓練排班</button>
+        </div>
       </div>
       <div class="doctor-grid" style="padding:0;">
         ${doctors.map(d => renderDoctorTag(d)).join('')}
       </div>
+      ${renderOneDrivePanel(month, doctors)}
     </div>
   `;
 
@@ -934,6 +1230,8 @@ function renderSingleMonth(month) {
         <thead>
           <tr>
             <th>姓名</th>
+            <th>員編</th>
+            <th>E-mail</th>
             <th>簡碼</th>
             <th>手機</th>
             <th>學程</th>
@@ -945,6 +1243,8 @@ function renderSingleMonth(month) {
             return `
               <tr>
                 <td style="font-weight:600;white-space:nowrap;">${d.name}</td>
+                <td style="white-space:nowrap;">${d.empId ? `<span class="contact-pill emp-pill" onclick="copySimpleText('${escAttr(d.empId)}','員編')" title="點擊複製員編">${d.empId}</span>` : '-'}</td>
+                <td style="white-space:nowrap;font-size:0.78rem;">${d.email ? `<span class="contact-pill email-pill" onclick="copySimpleText('${escAttr(d.email)}','Email')" title="點擊複製 Email">${d.email}</span>` : '-'}</td>
                 <td style="white-space:nowrap;">${d.code ? `<span class="contact-pill code-pill">📞 ${d.code}</span>` : '-'}</td>
                 <td style="white-space:nowrap;">${d.phone ? `<a href="tel:${d.phone}" class="contact-pill phone-pill">📱 ${d.phone}</a>` : '-'}</td>
                 <td style="font-size:0.78rem;color:var(--muted);white-space:nowrap;">${d.program}</td>
@@ -972,8 +1272,10 @@ function renderDoctorTag(d) {
         <span class="program-id">${d.program}</span>
       </div>
       <div class="doctor-contact">
+        ${d.empId ? `<span class="contact-pill emp-pill" onclick="copySimpleText('${escAttr(d.empId)}','員編')" title="點擊複製員編（供加入 OneDrive 用）">🆔 員編 <strong>${d.empId}</strong></span>` : '<span class="contact-pill empty-pill">🆔 員編 --</span>'}
         ${d.code ? `<span class="contact-pill code-pill" title="簡碼">📞 簡碼 <strong>${d.code}</strong></span>` : '<span class="contact-pill empty-pill">📞 簡碼 --</span>'}
         ${d.phone ? `<a href="tel:${d.phone}" class="contact-pill phone-pill" title="點擊撥打手機">📱 手機 <strong>${d.phone}</strong></a>` : '<span class="contact-pill empty-pill">📱 手機 --</span>'}
+        ${d.email ? `<span class="contact-pill email-pill" onclick="copySimpleText('${escAttr(d.email)}','Email')" title="點擊複製 Excel Email">✉️ <strong>${d.email}</strong></span>` : '<span class="contact-pill empty-pill">✉️ Email --</span>'}
       </div>
     </div>
   `;
@@ -1036,6 +1338,411 @@ function showCopyToast(monthName, count) {
   toast.style.display = 'flex';
   setTimeout(() => { if (toast) toast.style.display = 'none'; }, 8000);
 }
+
+// ── Welcome Email (Web Outlook) & OneDrive Roster Helpers ────────────────
+let activeEmailMonth = null;
+let activeEmailHasOutreach = false;
+
+function escAttr(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function copySimpleText(text, label) {
+  if (!text) return;
+  const done = () => showMiniToast(`✓ 已複製${label ? ' ' + label : ''}：${text.length > 40 ? text.slice(0, 40) + '…' : text}`);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+
+function fallbackCopy(text, cb) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+  if (cb) cb();
+}
+
+function showMiniToast(msg) {
+  let toast = document.getElementById('miniToast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'miniToast';
+    toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0D1B2A;color:#fff;padding:9px 18px;border-radius:8px;font-size:0.84rem;z-index:10050;box-shadow:0 4px 16px rgba(0,0,0,0.25);pointer-events:none;opacity:0;transition:opacity 0.2s;';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.style.opacity = '1';
+  clearTimeout(window._miniToastTimer);
+  window._miniToastTimer = setTimeout(() => { if (toast) toast.style.opacity = '0'; }, 2400);
+}
+
+function renderOneDrivePanel(month, doctors) {
+  const rows = doctors.map(d => {
+    const emp = (d.empId || '').trim();
+    const skhMail = emp ? `${emp}@ms.skh.org.tw` : '';
+    return `
+      <div class="onedrive-row">
+        <span class="onedrive-name">👤 ${d.name}</span>
+        <span class="onedrive-emp">${emp || '（無員編）'}</span>
+        ${skhMail ? `<span class="onedrive-acct">${skhMail}</span>` : ''}
+        <span style="margin-left:auto;display:flex;gap:4px;">
+          ${emp ? `<button type="button" class="onedrive-mini-btn" onclick="copySimpleText('${escAttr(emp)}','${escAttr(d.name)} 員編')">複製員編</button>` : ''}
+          ${skhMail ? `<button type="button" class="onedrive-mini-btn" onclick="copySimpleText('${escAttr(skhMail)}','${escAttr(d.name)} 員工信箱')">複製員工信箱</button>` : ''}
+        </span>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="onedrive-panel">
+      <div class="onedrive-panel-hdr">
+        <span class="onedrive-panel-title">☁️ OneDrive 加入清單（姓名 ／ 員編 ／ 員工信箱）</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="onedrive-mini-btn" onclick="copyMonthNameEmp('${month}')">📋 複製全部 姓名＋員編</button>
+          <button type="button" class="onedrive-mini-btn" onclick="copyMonthSkhEmails('${month}')">📋 複製全部 員工信箱</button>
+        </div>
+      </div>
+      <div class="onedrive-list">${rows}</div>
+    </div>
+  `;
+}
+
+function copyMonthNameEmp(month) {
+  const doctors = scheduleData[month] || [];
+  const text = doctors.map(d => `${d.name}\t${d.empId || ''}`).join('\n');
+  copySimpleText(text, `${monthCodeToName(month)} 姓名與員編`);
+}
+
+function copyMonthSkhEmails(month) {
+  const doctors = scheduleData[month] || [];
+  const emails = doctors.map(d => d.empId ? `${d.empId.trim()}@ms.skh.org.tw` : '').filter(Boolean);
+  if (emails.length === 0) { alert('此月份沒有員編資料可產生員工信箱'); return; }
+  copySimpleText(emails.join('; '), `${monthCodeToName(month)} 員工信箱`);
+}
+
+function buildWelcomeEmailBody(hasOutreach) {
+  const trainingLine = hasOutreach
+    ? '下個月訓練內容包含院內訓練與院外訓練，請事先了解病房工作規範及教學活動安排，院外訓練資料會在之後提供。'
+    : '下個月訓練內容僅包含院內訓練，請以院內訓練 Orientation 文件為主要參考資料，並事先了解病房工作規範及教學活動安排。';
+  return [
+    '歡迎下個月加入老年醫學科接受訓練，期待在接下來的一個月與大家共同學習與成長。',
+    '',
+    '請各位先完成以下事項：',
+    '1. 掃描附件 QR Code 加入老年醫學科 Line 群組，後續相關公告、教學活動及重要通知將於群組中發布。',
+    '2. 請詳閱 OneDrive 中的 Orientation 檔案，以了解訓練內容、工作流程、教學活動及作業繳交方式。Line群組相簿內有懶人包可幫助快速了解。',
+    `3. ${trainingLine}`,
+    '4. 請於報到前或訓練開始時，主動與上一梯次 PGY 醫師完成交班，包含病房工作重點、常用資料位置、作業繳交方式及其他注意事項，以利訓練順利銜接。',
+    '5. 如對訓練內容有任何疑問，歡迎於 Line 群組中提出，或直接與臨床老師及團隊成員聯繫。',
+    '',
+    '再次歡迎大家加入老年醫學團隊，祝訓練順利！'
+  ].join('\n');
+}
+
+function detectOutreachFromOrientation(monthCode) {
+  const mStr = String(monthCode);
+  try {
+    const mapRaw = localStorage.getItem('geripgy_outreach_by_month');
+    if (mapRaw) {
+      const map = JSON.parse(mapRaw);
+      if (map && Object.prototype.hasOwnProperty.call(map, mStr)) {
+        return { found: true, hasOutreach: !!map[mStr], monthLabel: monthCodeToName(mStr) };
+      }
+    }
+  } catch (e) {}
+
+  try {
+    const brRaw = localStorage.getItem('geripgy_ig_bridge_orientation');
+    if (brRaw) {
+      const br = JSON.parse(brRaw);
+      const brCode = String(parseInt(br.year, 10) * 100 + parseInt(br.month, 10));
+      if (brCode === mStr && typeof br.hasOutreach === 'boolean') {
+        return { found: true, hasOutreach: br.hasOutreach, monthLabel: monthCodeToName(mStr) };
+      }
+    }
+  } catch (e) {}
+
+  return { found: false, hasOutreach: false };
+}
+
+function openWelcomeEmailModal(month) {
+  const doctors = scheduleData[month] || [];
+  if (doctors.length === 0) {
+    alert('該月份目前無醫師資料');
+    return;
+  }
+  activeEmailMonth = month;
+
+  const detected = detectOutreachFromOrientation(month);
+  activeEmailHasOutreach = detected.found ? detected.hasOutreach : false;
+
+  const emails = doctors.map(d => (d.email || '').trim()).filter(Boolean);
+  const missingEmail = doctors.filter(d => !(d.email || '').trim()).map(d => d.name);
+
+  document.getElementById('emailModalTitle').textContent = `✉️ 寄送歡迎信 — ${monthCodeToName(month)}`;
+  document.getElementById('emailToInput').value = emails.join(', ');
+  document.getElementById('emailSubjectInput').value = `【老年醫學科】${monthCodeToName(month)} PGY 訓練歡迎與行前通知`;
+  document.getElementById('emailBodyInput').value = buildWelcomeEmailBody(activeEmailHasOutreach);
+
+  document.getElementById('outOptNo').classList.toggle('active', !activeEmailHasOutreach);
+  document.getElementById('outOptYes').classList.toggle('active', activeEmailHasOutreach);
+
+  const linkBadge = document.getElementById('emailOutreachLinkStatus');
+  if (linkBadge) {
+    if (detected.found) {
+      linkBadge.style.color = '#1A6E45';
+      linkBadge.textContent = `🔗 已連動 Orientation 產生器（${detected.monthLabel}：${detected.hasOutreach ? '有院外訓練' : '無院外訓練'}）`;
+    } else {
+      linkBadge.style.color = 'var(--muted)';
+      linkBadge.textContent = '（未偵測到該月 Orientation 設定，可手動切換）';
+    }
+  }
+
+  const warnEl = document.getElementById('emailMissingWarn');
+  if (missingEmail.length > 0) {
+    warnEl.style.display = 'block';
+    warnEl.textContent = `⚠ 以下醫師於 Excel 中查無 E-mail，請手動確認補填：${missingEmail.join('、')}`;
+  } else {
+    warnEl.style.display = 'none';
+  }
+
+  document.getElementById('emailOneDriveWrap').innerHTML = renderOneDrivePanel(month, doctors);
+  renderLineQrPanel();
+  document.getElementById('emailModalBg').style.display = 'flex';
+}
+
+// ── Line Group QR Code (localStorage only, never uploaded to GitHub) ──────
+const LINE_QR_KEY = 'geripgy_line_qr_png';
+
+function getSavedLineQr() {
+  try { return localStorage.getItem(LINE_QR_KEY) || ''; } catch (e) { return ''; }
+}
+
+function handleLineQrFile(file) {
+  if (!file || !file.type.startsWith('image/')) {
+    alert('請選擇圖片檔案（PNG / JPG / WebP）');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      // Scale down if huge so it fits comfortably in localStorage, and export as PNG for ClipboardItem
+      const maxDim = 600;
+      let w = img.naturalWidth || img.width;
+      let h = img.naturalHeight || img.height;
+      if (w > maxDim || h > maxDim) {
+        const scale = maxDim / Math.max(w, h);
+        w = Math.round(w * scale);
+        h = Math.round(h * scale);
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      const pngUrl = canvas.toDataURL('image/png');
+      try {
+        localStorage.setItem(LINE_QR_KEY, pngUrl);
+        showMiniToast('✓ 已將 Line QR Code 儲存在本機瀏覽器！');
+      } catch (err) {
+        alert('儲存失敗：圖片檔案過大或瀏覽器儲存空間不足');
+        return;
+      }
+      renderLineQrPanel();
+    };
+    img.onerror = function() { alert('圖片讀取失敗，請換一張圖片重試'); };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderLineQrPanel() {
+  const wrap = document.getElementById('emailQrWrap');
+  if (!wrap) return;
+  const qrDataUrl = getSavedLineQr();
+  if (!qrDataUrl) {
+    wrap.innerHTML = `
+      <div class="qr-panel">
+        <div class="qr-panel-hdr">
+          <span class="qr-panel-title">📱 老年醫學科 Line 群組 QR Code</span>
+          <span style="font-size:0.72rem;color:#166534;">僅存於本機瀏覽器，不會上傳至 GitHub</span>
+        </div>
+        <div class="qr-drop" id="qrDropZone" onclick="document.getElementById('qrFileInput').click()">
+          點擊或拖曳上傳 QR Code 圖片（只需上傳一次，之後開啟即可直接複製貼到 Outlook）
+        </div>
+        <input type="file" id="qrFileInput" accept="image/*" style="display:none" onchange="if(this.files[0])handleLineQrFile(this.files[0]);this.value='';">
+      </div>
+    `;
+    const dz = document.getElementById('qrDropZone');
+    if (dz) {
+      dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+      dz.addEventListener('drop', e => {
+        e.preventDefault();
+        dz.classList.remove('dragover');
+        if (e.dataTransfer.files[0]) handleLineQrFile(e.dataTransfer.files[0]);
+      });
+    }
+    return;
+  }
+
+  wrap.innerHTML = `
+    <div class="qr-panel">
+      <div class="qr-panel-hdr">
+        <span class="qr-panel-title">📱 老年醫學科 Line 群組 QR Code</span>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button type="button" class="onedrive-mini-btn" style="background:#fff;border-color:#86EFAC;color:#166534;" onclick="document.getElementById('qrFileInput').click()">🔄 更換</button>
+          <button type="button" class="onedrive-mini-btn" style="background:#fff;border-color:#FECACA;color:#B91C1C;" onclick="removeSavedLineQr()">🗑️ 移除</button>
+        </div>
+      </div>
+      <div class="qr-preview-wrap">
+        <img src="${qrDataUrl}" alt="老年醫學科 Line 群組 QR Code" class="qr-preview-img" id="qrPreviewImg">
+        <div class="qr-actions">
+          <button type="button" class="btn-qr-copy" onclick="copyLineQrImage()">📋 複製 QR Code 圖片</button>
+          <button type="button" class="onedrive-mini-btn" style="align-self:flex-start;background:#fff;border-color:#86EFAC;color:#166534;" onclick="downloadLineQrImage()">⬇️ 下載圖片（供附件使用）</button>
+          <span style="font-size:0.75rem;color:#166534;line-height:1.45;">複製後切到網頁版 Outlook 按 <strong>Ctrl+V</strong> 即可貼上（若瀏覽器不支援按鈕複製，亦可直接對圖片按<strong>右鍵 → 複製圖片</strong>）。</span>
+        </div>
+      </div>
+      <input type="file" id="qrFileInput" accept="image/*" style="display:none" onchange="if(this.files[0])handleLineQrFile(this.files[0]);this.value='';">
+    </div>
+  `;
+}
+
+function removeSavedLineQr() {
+  if (!confirm('確定要移除本機記憶的 Line QR Code 圖片嗎？')) return;
+  try { localStorage.removeItem(LINE_QR_KEY); } catch (e) {}
+  renderLineQrPanel();
+}
+
+async function copyLineQrImage() {
+  const qrDataUrl = getSavedLineQr();
+  if (!qrDataUrl) return;
+  try {
+    if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+      throw new Error('ClipboardItem unsupported');
+    }
+    const res = await fetch(qrDataUrl);
+    const blob = await res.blob();
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    showMiniToast('✓ 已複製 QR Code 圖片！請至 Outlook 按 Ctrl+V 貼上');
+  } catch (err) {
+    alert('此瀏覽器環境不支援按鈕複製圖片，請直接在 QR Code 圖片上按「右鍵 → 複製圖片」。');
+  }
+}
+
+function downloadLineQrImage() {
+  const qrDataUrl = getSavedLineQr();
+  if (!qrDataUrl) return;
+  const a = document.createElement('a');
+  a.href = qrDataUrl;
+  a.download = '老年醫學科_Line群組_QRCode.png';
+  a.click();
+}
+
+function closeWelcomeEmailModal() {
+  document.getElementById('emailModalBg').style.display = 'none';
+}
+
+function setEmailOutreachMode(hasOutreach) {
+  activeEmailHasOutreach = !!hasOutreach;
+  document.getElementById('outOptNo').classList.toggle('active', !activeEmailHasOutreach);
+  document.getElementById('outOptYes').classList.toggle('active', activeEmailHasOutreach);
+  document.getElementById('emailBodyInput').value = buildWelcomeEmailBody(activeEmailHasOutreach);
+  const linkBadge = document.getElementById('emailOutreachLinkStatus');
+  if (linkBadge) {
+    linkBadge.style.color = 'var(--muted)';
+    linkBadge.textContent = `（已手動切換為：${activeEmailHasOutreach ? '含院內與院外訓練' : '僅院內訓練'}）`;
+  }
+}
+
+function copyEmailRecipients() {
+  const val = document.getElementById('emailToInput').value.trim();
+  if (!val) { alert('目前沒有收件人 Email'); return; }
+  copySimpleText(val, '收件人 Email');
+}
+
+function copyEmailBody() {
+  const val = document.getElementById('emailBodyInput').value;
+  copySimpleText(val, '信件內容');
+}
+
+function openInWebOutlook() {
+  const rawTo = document.getElementById('emailToInput').value.trim();
+  const toList = rawTo.split(/[,;，；\s]+/).map(s => s.trim()).filter(Boolean);
+  if (toList.length === 0) {
+    alert('請先填入至少一位收件人 Email');
+    return;
+  }
+  const subject = document.getElementById('emailSubjectInput').value.trim();
+  const body = document.getElementById('emailBodyInput').value;
+  const url = `https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(toList.join(','))}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  window.open(url, '_blank', 'noopener');
+  showMiniToast('✓ 已開啟網頁版 Outlook 撰寫視窗，請記得附上 Line QR Code 圖片！');
+}
 </script>
+
+<!-- Welcome Email Modal -->
+<div class="email-modal-bg" id="emailModalBg" style="display:none;" onclick="if(event.target===this)closeWelcomeEmailModal()">
+  <div class="email-modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+      <h3 id="emailModalTitle">✉️ 寄送歡迎信</h3>
+      <button type="button" onclick="closeWelcomeEmailModal()" style="border:none;background:none;font-size:1.3rem;cursor:pointer;color:var(--muted);line-height:1;">✕</button>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;">
+      <span style="font-size:0.8rem;font-weight:600;color:var(--muted);">本月訓練內容：</span>
+      <div class="outreach-toggle">
+        <button type="button" id="outOptNo" class="active" onclick="setEmailOutreachMode(false)">僅院內訓練</button>
+        <button type="button" id="outOptYes" onclick="setEmailOutreachMode(true)">含院內與院外訓練</button>
+      </div>
+      <span id="emailOutreachLinkStatus" style="font-size:0.75rem;font-weight:600;"></span>
+    </div>
+
+    <div class="email-field">
+      <div class="email-field-label">
+        <span>收件人（使用 Excel 檔案中的 E-mail）</span>
+        <button type="button" class="onedrive-mini-btn" onclick="copyEmailRecipients()">複製收件人</button>
+      </div>
+      <input type="text" id="emailToInput" class="email-input" placeholder="a@example.com, b@example.com">
+      <div id="emailMissingWarn" style="display:none;margin-top:5px;font-size:0.78rem;color:#B91C1C;"></div>
+    </div>
+
+    <div class="email-field">
+      <div class="email-field-label"><span>主旨</span></div>
+      <input type="text" id="emailSubjectInput" class="email-input">
+    </div>
+
+    <div class="email-field">
+      <div class="email-field-label">
+        <span>信件內容（可自由編輯）</span>
+        <button type="button" class="onedrive-mini-btn" onclick="copyEmailBody()">複製內文</button>
+      </div>
+      <textarea id="emailBodyInput" class="email-textarea"></textarea>
+    </div>
+
+    <div class="email-notice">
+      📎 <strong>提醒</strong>：基於瀏覽器安全性限制，網頁版 Outlook 無法自動帶入附件。開啟撰寫視窗後，請記得手動附上「<strong>老年醫學科 Line 群組 QR Code</strong>」。
+    </div>
+
+    <div id="emailQrWrap"></div>
+
+    <div id="emailOneDriveWrap"></div>
+
+    <div class="email-btn-row">
+      <button type="button" onclick="closeWelcomeEmailModal()" style="padding:7px 16px;border-radius:8px;border:1px solid var(--border);background:#fff;cursor:pointer;font-family:inherit;font-size:0.84rem;">關閉</button>
+      <button type="button" class="onedrive-mini-btn" style="padding:7px 14px;font-size:0.84rem;" onclick="copyEmailBody()">📋 複製信件內容</button>
+      <button type="button" class="btn-outlook" style="padding:8px 18px;font-size:0.86rem;" onclick="openInWebOutlook()">📧 以網頁版 Outlook 開啟</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
