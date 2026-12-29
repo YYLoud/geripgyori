@@ -1375,52 +1375,63 @@ function drawOriArch(ori, t, pageNum, totalPages) {
   drawSlideChrome(ctx, w, h, t, '01 · 訓練架構與作息', '訓練架構 & 值班規範', pageNum, totalPages);
 
   const is11 = h === 1080;
-  let y = is11 ? 240 : 246;
+  let y = is11 ? 236 : 246;
 
   // Card 1: 院內訓練
-  const c1H = is11 ? 244 : 300;
+  const c1H = is11 ? 216 : 266;
   fillRoundRect(ctx, 64, y, w - 128, c1H, 28, t.cardBg, t.cardBorder, 3);
-  drawBadge(ctx, '🏥 院內訓練', 96, y + (is11 ? 20 : 26), t.primary, '#FFFFFF', 28, 20, 10);
-  ctx.fillStyle = t.dark;
-  ctx.font = `700 ${is11 ? 33 : 35}px "Noto Sans TC", sans-serif`;
-  ctx.textBaseline = 'top';
-  ctx.fillText('• 急性照護病房：Primary & Combined care', 96, y + (is11 ? 84 : 100));
-  ctx.fillText('• 老年醫學科門診：教學門診（至少 2 次）', 96, y + (is11 ? 132 : 158));
-  ctx.fillStyle = t.primary;
-  ctx.font = `800 ${is11 ? 29 : 32}px "Noto Sans TC", sans-serif`;
-  ctx.fillText('   ⏰ 上午診 08:30 開始 ／ 下午診 14:00 開始', 96, y + (is11 ? 182 : 216));
-  y += c1H + (is11 ? 18 : 24);
-
-  // Card 2: 院外訓練
-  const c2H = is11 ? 244 : 300;
-  fillRoundRect(ctx, 64, y, w - 128, c2H, 28, t.cardBg, t.cardBorder, 3);
-  drawBadge(ctx, '🚌 院外訓練', 96, y + (is11 ? 20 : 26), t.secondary, '#FFFFFF', 28, 20, 10);
+  drawBadge(ctx, '🏥 院內訓練', 96, y + (is11 ? 18 : 24), t.primary, '#FFFFFF', 28, 20, 10);
   ctx.fillStyle = t.dark;
   ctx.font = `700 ${is11 ? 31 : 34}px "Noto Sans TC", sans-serif`;
+  ctx.textBaseline = 'top';
+  ctx.fillText('• 急性照護病房：Primary & Combined care', 96, y + (is11 ? 74 : 92));
+  ctx.fillText('• 老年醫學科門診：教學門診（至少 2 次）', 96, y + (is11 ? 116 : 146));
+  ctx.fillStyle = t.primary;
+  ctx.font = `800 ${is11 ? 27 : 31}px "Noto Sans TC", sans-serif`;
+  ctx.fillText('   ⏰ 上午診 08:30 開始 ／ 下午診 14:00 開始', 96, y + (is11 ? 158 : 200));
+  y += c1H + (is11 ? 16 : 20);
+
+  // Card 2: 院外訓練
+  const c2H = is11 ? 312 : 382;
+  fillRoundRect(ctx, 64, y, w - 128, c2H, 28, t.cardBg, t.cardBorder, 3);
+  drawBadge(ctx, '🚌 院外訓練', 96, y + (is11 ? 16 : 22), t.secondary, '#FFFFFF', 28, 20, 10);
+  ctx.fillStyle = t.dark;
+  ctx.font = `700 ${is11 ? 28 : 32}px "Noto Sans TC", sans-serif`;
   if (ori.hasOutreach) {
-    ctx.fillText('• 養護機構參訪：長照體系實務運作', 96, y + (is11 ? 84 : 100));
-    ctx.fillText('• 錸工場參訪（僅 1 位）：前往者備 30 分鐘衛教簡報', 96, y + (is11 ? 132 : 158));
+    ctx.fillText('• 養護機構參訪：長照體系實務運作', 96, y + (is11 ? 68 : 84));
+    ctx.fillText('• 錸工場參訪（僅 1 位）：前往者備 30 分鐘衛教簡報', 96, y + (is11 ? 108 : 134));
+    const noticeFont = `800 ${is11 ? 23 : 27}px "Noto Sans TC", sans-serif`;
+    const usedH = drawWrappedText(
+      ctx,
+      '• 院外與院內訓練同步進行，且每人行程不同；未被安排院外行程時，須留在院內進行臨床照顧',
+      96,
+      y + (is11 ? 150 : 186),
+      w - 192,
+      is11 ? 32 : 40,
+      t.secondary,
+      noticeFont
+    );
     ctx.fillStyle = t.primary;
-    ctx.font = `800 ${is11 ? 27 : 30}px "Noto Sans TC", sans-serif`;
-    ctx.fillText('• 請詳閱「院外訓練 Orientation」Word 檔（含行程與時間）', 96, y + (is11 ? 182 : 216));
+    ctx.font = `800 ${is11 ? 24 : 28}px "Noto Sans TC", sans-serif`;
+    ctx.fillText('• 請詳閱「院外訓練 Orientation」Word 檔（含行程與時間）', 96, y + (is11 ? 150 : 186) + usedH + (is11 ? 10 : 16));
   } else {
     ctx.fillStyle = t.muted;
-    ctx.fillText('本月無院外訓練，專注於院內病房與門診！', 96, y + (is11 ? 115 : 140));
+    ctx.fillText('本月無院外訓練，專注於院內病房與門診！', 96, y + (is11 ? 128 : 160));
   }
-  y += c2H + (is11 ? 18 : 24);
+  y += c2H + (is11 ? 16 : 20);
 
   // Card 3: 上班與值班規範
-  const c3H = h - y - 82;
+  const c3H = h - y - (is11 ? 72 : 78);
   fillRoundRect(ctx, 64, y, w - 128, c3H, 28, t.bgAlt, t.accent, 3);
-  drawBadge(ctx, '⏰ 作息與值班', 96, y + (is11 ? 20 : 24), t.accent, '#FFFFFF', 28, 20, 10);
+  drawBadge(ctx, '⏰ 作息與值班', 96, y + (is11 ? 16 : 22), t.accent, '#FFFFFF', 28, 20, 10);
   ctx.fillStyle = t.dark;
-  ctx.font = `800 ${is11 ? 32 : 35}px "Noto Sans TC", sans-serif`;
-  const gap = is11 ? 50 : 66;
-  const startY = y + (is11 ? 84 : 106);
+  ctx.font = `800 ${is11 ? 30 : 34}px "Noto Sans TC", sans-serif`;
+  const gap = is11 ? 48 : 62;
+  const startY = y + (is11 ? 76 : 96);
   ctx.fillText('☀️ 上班 07:30 ｜ 接新病人至 16:30 ｜ 交班 17:00', 96, startY);
   ctx.fillText('🌙 值班上限：每月原則 6 班（復健＋老醫共同值班）', 96, startY + gap);
   if (!is11) {
-    ctx.font = '700 32px "Noto Sans TC", sans-serif';
+    ctx.font = '700 31px "Noto Sans TC", sans-serif';
     ctx.fillStyle = t.muted;
     ctx.fillText('⚠️ 病情不穩、家屬要求解釋或處置疑慮請立即通知主治醫師', 96, startY + gap * 2);
   }
@@ -1984,7 +1995,7 @@ function drawOutRoster(out, t, pageNum, totalPages) {
   ny += (tightC2 ? 32 : (is11 ? 38 : 48));
 
   const rules = [
-    { text: '• 若該時段沒有院外訓練：請在院內繼續臨床照顧工作', color: t.dark },
+    { text: '• 院外與院內訓練同步進行，且每人行程不同；沒有被安排到院外訓練行程時，請留在院內進行臨床照顧工作', color: t.dark },
     { text: '• 若該時段有院外訓練：請完整參與院外訓練活動，勿遲到早退', color: t.accent },
     { text: '• 請務必閱覽「院外訓練 Orientation」Word 檔，上面有詳細行程表以及參加的時間', color: t.primary }
   ];
