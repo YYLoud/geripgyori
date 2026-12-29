@@ -1374,42 +1374,48 @@ function drawOriArch(ori, t, pageNum, totalPages) {
   drawSlideChrome(ctx, w, h, t, '01 · 訓練架構與作息', '訓練架構 & 值班規範', pageNum, totalPages);
 
   const is11 = h === 1080;
-  let y = 250;
+  let y = is11 ? 240 : 246;
 
   // Card 1: 院內訓練
-  const c1H = is11 ? 225 : 290;
+  const c1H = is11 ? 244 : 300;
   fillRoundRect(ctx, 64, y, w - 128, c1H, 28, t.cardBg, t.cardBorder, 3);
-  drawBadge(ctx, '🏥 院內訓練', 96, y + 28, t.primary, '#FFFFFF', 30, 22, 10);
+  drawBadge(ctx, '🏥 院內訓練', 96, y + (is11 ? 20 : 26), t.primary, '#FFFFFF', 28, 20, 10);
   ctx.fillStyle = t.dark;
-  ctx.font = '700 36px "Noto Sans TC", sans-serif';
+  ctx.font = `700 ${is11 ? 33 : 35}px "Noto Sans TC", sans-serif`;
   ctx.textBaseline = 'top';
-  ctx.fillText('• 急性照護病房：Primary & Combined care', 96, y + (is11 ? 102 : 115));
-  ctx.fillText('• 老年醫學科門診：教學門診（至少 2 次）', 96, y + (is11 ? 156 : 185));
-  y += c1H + (is11 ? 24 : 32);
+  ctx.fillText('• 急性照護病房：Primary & Combined care', 96, y + (is11 ? 84 : 100));
+  ctx.fillText('• 老年醫學科門診：教學門診（至少 2 次）', 96, y + (is11 ? 132 : 158));
+  ctx.fillStyle = t.primary;
+  ctx.font = `800 ${is11 ? 29 : 32}px "Noto Sans TC", sans-serif`;
+  ctx.fillText('   ⏰ 上午診 08:30 開始 ／ 下午診 14:00 開始', 96, y + (is11 ? 182 : 216));
+  y += c1H + (is11 ? 18 : 24);
 
   // Card 2: 院外訓練
-  const c2H = is11 ? 200 : 270;
+  const c2H = is11 ? 244 : 300;
   fillRoundRect(ctx, 64, y, w - 128, c2H, 28, t.cardBg, t.cardBorder, 3);
-  drawBadge(ctx, '🚌 院外訓練', 96, y + 28, t.secondary, '#FFFFFF', 30, 22, 10);
+  drawBadge(ctx, '🚌 院外訓練', 96, y + (is11 ? 20 : 26), t.secondary, '#FFFFFF', 28, 20, 10);
   ctx.fillStyle = t.dark;
-  ctx.font = '700 36px "Noto Sans TC", sans-serif';
+  ctx.font = `700 ${is11 ? 31 : 34}px "Noto Sans TC", sans-serif`;
   if (ori.hasOutreach) {
-    ctx.fillText('• 養護機構參訪：長照體系實務運作', 96, y + (is11 ? 100 : 115));
-    ctx.fillText('• 錸工場參訪（僅 1 位）：前往者才需備 30 分鐘衛教簡報', 96, y + (is11 ? 150 : 185));
+    ctx.fillText('• 養護機構參訪：長照體系實務運作', 96, y + (is11 ? 84 : 100));
+    ctx.fillText('• 錸工場參訪（僅 1 位）：前往者備 30 分鐘衛教簡報', 96, y + (is11 ? 132 : 158));
+    ctx.fillStyle = t.primary;
+    ctx.font = `800 ${is11 ? 27 : 30}px "Noto Sans TC", sans-serif`;
+    ctx.fillText('• 請詳閱「院外訓練 Orientation」Word 檔（含行程與時間）', 96, y + (is11 ? 182 : 216));
   } else {
     ctx.fillStyle = t.muted;
     ctx.fillText('本月無院外訓練，專注於院內病房與門診！', 96, y + (is11 ? 115 : 140));
   }
-  y += c2H + (is11 ? 24 : 32);
+  y += c2H + (is11 ? 18 : 24);
 
   // Card 3: 上班與值班規範
-  const c3H = h - y - 90;
+  const c3H = h - y - 82;
   fillRoundRect(ctx, 64, y, w - 128, c3H, 28, t.bgAlt, t.accent, 3);
-  drawBadge(ctx, '⏰ 作息與值班', 96, y + 26, t.accent, '#FFFFFF', 30, 22, 10);
+  drawBadge(ctx, '⏰ 作息與值班', 96, y + (is11 ? 20 : 24), t.accent, '#FFFFFF', 28, 20, 10);
   ctx.fillStyle = t.dark;
-  ctx.font = '800 35px "Noto Sans TC", sans-serif';
-  const gap = is11 ? 52 : 66;
-  const startY = y + (is11 ? 94 : 108);
+  ctx.font = `800 ${is11 ? 32 : 35}px "Noto Sans TC", sans-serif`;
+  const gap = is11 ? 50 : 66;
+  const startY = y + (is11 ? 84 : 106);
   ctx.fillText('☀️ 上班 07:30 ｜ 接新病人至 16:30 ｜ 交班 17:00', 96, startY);
   ctx.fillText('🌙 值班上限：每月原則 6 班（復健＋老醫共同值班）', 96, startY + gap);
   if (!is11) {
@@ -1787,7 +1793,11 @@ function drawSchWeekly(sch, t, pageNum, totalPages) {
     ctx.fillStyle = t.muted;
     ctx.font = '700 28px "Noto Sans TC", sans-serif';
     ctx.textBaseline = 'top';
-    ctx.fillText('💡 週四、週五 07:30 另有住院醫師晨會／全院晨會（B1大會議室）', 64, y + 6);
+    const is116 = parseInt(sch.year, 10) >= 116;
+    const morningNote = is116
+      ? '💡 每月第 1、3 週週五 07:30 另有全院晨會（B1大會議室）'
+      : '💡 週四、週五 07:30 另有住院醫師晨會／全院晨會（B1大會議室）';
+    ctx.fillText(morningNote, 64, y + 6);
   }
 
   return canvas.toDataURL('image/png');
@@ -1840,10 +1850,20 @@ function drawSchClinic(sch, sessions, suffix, t, pageNum, totalPages) {
   drawSlideChrome(ctx, w, h, t, `${sch.year}年${sch.month}月 門診教學`, `門診教學時段表${suffix}`, pageNum, totalPages);
 
   const is11 = h === 1080;
-  let y = 250;
-  const availH = h - y - 95;
-  const gap = is11 ? 18 : 24;
-  const rowH = Math.min(is11 ? 168 : 184, Math.floor((availH - gap * (sessions.length - 1)) / sessions.length));
+  let y = 240;
+
+  // 跟診時間提示條
+  const bannerH = is11 ? 48 : 56;
+  fillRoundRect(ctx, 64, y, w - 128, bannerH, 14, t.bgAlt, t.primary, 2);
+  ctx.fillStyle = t.primary;
+  ctx.font = `800 ${is11 ? 24 : 27}px "Noto Sans TC", sans-serif`;
+  ctx.textBaseline = 'middle';
+  ctx.fillText('⏰ 跟診時間：上午診 08:30 開始 ｜ 下午診 14:00 開始', 88, y + bannerH / 2 + 1);
+  y += bannerH + (is11 ? 14 : 18);
+
+  const availH = h - y - 88;
+  const gap = is11 ? 14 : 20;
+  const rowH = Math.min(is11 ? 156 : 176, Math.floor((availH - gap * (sessions.length - 1)) / sessions.length));
 
   sessions.forEach(s => {
     fillRoundRect(ctx, 64, y, w - 128, rowH, 24, t.cardBg, t.cardBorder, 3);
@@ -1963,7 +1983,7 @@ function drawOutRoster(out, t, pageNum, totalPages) {
   const rules = [
     { text: '• 若該時段沒有院外訓練：請在院內繼續臨床照顧工作', color: t.dark },
     { text: '• 若該時段有院外訓練：請完整參與院外訓練活動，勿遲到早退', color: t.accent },
-    { text: '• 實際行程請醫師閱覽 Word 文件版本，以了解完整流程與時間', color: t.primary }
+    { text: '• 請務必閱覽「院外訓練 Orientation」Word 檔，上面有詳細行程表以及參加的時間', color: t.primary }
   ];
   rules.forEach(r => {
     const usedH = drawWrappedText(ctx, r.text, 100, ny, w - 200, ruleLH, r.color, ruleFont);
@@ -2139,48 +2159,59 @@ function drawOutLocations(out, t, pageNum, totalPages) {
   drawSlideChrome(ctx, w, h, t, `${titlePrefix}截圖保存`, '院外機構地點 & 交通指引', pageNum, totalPages);
 
   const is11 = h === 1080;
-  let y = 248;
+  let y = is11 ? 240 : 246;
 
   // 1. 貴族老人長期照顧中心
-  const c1H = is11 ? 425 : 560;
+  const c1H = is11 ? 468 : 620;
   fillRoundRect(ctx, 64, y, w - 128, c1H, 26, t.cardBg, t.cardBorder, 3);
   fillRoundRect(ctx, 64, y, 16, c1H, 8, t.primary);
-  drawBadge(ctx, '🏥 貴族老人長期照顧中心（養護型）', 104, y + 24, t.primary, '#FFFFFF', is11 ? 26 : 30, 22, 10);
+  drawBadge(ctx, '🏥 貴族老人長期照顧中心（養護型）', 104, y + (is11 ? 18 : 24), t.primary, '#FFFFFF', is11 ? 25 : 30, 22, 10);
 
-  let ay = y + (is11 ? 92 : 112);
-  const gap1 = is11 ? 56 : 74;
+  let ay = y + (is11 ? 82 : 106);
+  const gap1 = is11 ? 46 : 64;
   ctx.textBaseline = 'top';
   ctx.fillStyle = t.primary;
-  ctx.font = `800 ${is11 ? 29 : 34}px "Noto Sans TC", sans-serif`;
+  ctx.font = `800 ${is11 ? 28 : 34}px "Noto Sans TC", sans-serif`;
   ctx.fillText('📞 連繫窗口：張妤安督導 02-28965555、02-28954492', 104, ay);
   ay += gap1;
 
   ctx.fillStyle = t.dark;
-  ctx.font = `800 ${is11 ? 28 : 33}px "Noto Sans TC", sans-serif`;
+  ctx.font = `800 ${is11 ? 27 : 33}px "Noto Sans TC", sans-serif`;
   ctx.fillText('📍 地址：台北市北投區大業路 452 巷 2 號', 104, ay);
   ay += gap1;
 
   ctx.fillStyle = t.secondary;
-  ctx.font = `800 ${is11 ? 27 : 31}px "Noto Sans TC", sans-serif`;
+  ctx.font = `800 ${is11 ? 26 : 31}px "Noto Sans TC", sans-serif`;
   ctx.fillText('🚇 捷運：淡水線（紅線）「北投站」步行約 2 分鐘', 104, ay);
   ay += gap1;
 
-  const hBus = drawWrappedText(ctx, '🚌 公車：218、302、308、631、632、指南客運 2／5 至「大業路口二」；266 至「大業路三」下車', 104, ay, w - 208, is11 ? 38 : 46, t.muted, `700 ${is11 ? 25 : 29}px "Noto Sans TC", sans-serif`);
-  y += c1H + (is11 ? 22 : 30);
+  const hBus = drawWrappedText(ctx, '🚌 公車：218、302、308、631、632、指南客運 2／5 至「大業路口二」；266 至「大業路三」下車', 104, ay, w - 208, is11 ? 34 : 44, t.muted, `700 ${is11 ? 24 : 29}px "Noto Sans TC", sans-serif`);
+  ay += hBus + (is11 ? 10 : 16);
+
+  const dogText = '🐶 提醒：機構內有白色狗狗「HARU」，叫聲比較大聲，請大家留意一下';
+  const dogFont = `800 ${is11 ? 24 : 28}px "Noto Sans TC", sans-serif`;
+  const dogLH = is11 ? 32 : 40;
+  ctx.font = dogFont;
+  const dogLines = wrapText(ctx, dogText, w - 240);
+  const dogBoxH = dogLines.length * dogLH + (is11 ? 16 : 22);
+  fillRoundRect(ctx, 100, ay, w - 196, dogBoxH, 12, t.bgAlt, t.accent, 2);
+  drawWrappedText(ctx, dogText, 118, ay + (is11 ? 8 : 11), w - 240, dogLH, t.accent, dogFont);
+
+  y += c1H + (is11 ? 18 : 26);
 
   // 2. 錸工場
-  const c2H = h - y - 88;
+  const c2H = h - y - 82;
   fillRoundRect(ctx, 64, y, w - 128, c2H, 26, t.cardBg, t.cardBorder, 3);
   fillRoundRect(ctx, 64, y, 16, c2H, 8, t.secondary);
-  drawBadge(ctx, '🏢 錸工場（週三下午參訪）', 104, y + 24, t.secondary, '#FFFFFF', is11 ? 26 : 30, 22, 10);
+  drawBadge(ctx, '🏢 錸工場（週三下午參訪）', 104, y + (is11 ? 18 : 24), t.secondary, '#FFFFFF', is11 ? 25 : 30, 22, 10);
 
-  let by = y + (is11 ? 92 : 112);
+  let by = y + (is11 ? 80 : 108);
   ctx.fillStyle = t.dark;
-  ctx.font = `800 ${is11 ? 28 : 33}px "Noto Sans TC", sans-serif`;
+  ctx.font = `800 ${is11 ? 27 : 33}px "Noto Sans TC", sans-serif`;
   ctx.fillText('📍 地址：新北市永和區永和路二段 116 號 3 樓', 104, by);
-  by += (is11 ? 54 : 72);
+  by += (is11 ? 48 : 70);
 
-  drawWrappedText(ctx, '🚇 捷運：頂溪站 1 號出口左轉 → 直走過馬路 → 左轉（入口在光南旁邊）', 104, by, w - 208, is11 ? 38 : 48, t.secondary, `800 ${is11 ? 27 : 31}px "Noto Sans TC", sans-serif`);
+  drawWrappedText(ctx, '🚇 捷運：頂溪站 1 號出口左轉 → 直走過馬路 → 左轉（入口在光南旁邊）', 104, by, w - 208, is11 ? 35 : 46, t.secondary, `800 ${is11 ? 26 : 31}px "Noto Sans TC", sans-serif`);
 
   return canvas.toDataURL('image/png');
 }

@@ -23390,7 +23390,7 @@ body { font-family: 'Noto Sans TC', sans-serif; background: var(--bg); color: va
       <div class="switch-row"><label class="sw"><input type="checkbox" id="tog_wed1" checked onchange="render()"><span class="sw-track"></span></label><span>週三 07:30 神內晨會</span></div>
       <div class="switch-row"><label class="sw"><input type="checkbox" id="tog_wed2" checked onchange="render()"><span class="sw-track"></span></label><span>週三 12:30 神內午餐會</span></div>
       <div class="switch-row"><label class="sw"><input type="checkbox" id="tog_thu1" checked onchange="render()"><span class="sw-track"></span></label><span>週四 07:30 住院醫師晨會</span></div>
-      <div class="switch-row"><label class="sw"><input type="checkbox" id="tog_fri" checked onchange="render()"><span class="sw-track"></span></label><span>週五 07:30 全院晨會</span></div>
+      <div class="switch-row"><label class="sw"><input type="checkbox" id="tog_fri" checked onchange="render()"><span class="sw-track"></span></label><span id="lbl_fri">週五 07:30 全院晨會</span></div>
     </div>
 
     <hr class="divider">
@@ -23529,8 +23529,52 @@ var _nm     = _now.getMonth() + 2; // next month (1-based, may be 13)
 var month   = _nm > 12 ? 1 : _nm;
 var rocYear = (_now.getFullYear() + (_nm > 12 ? 1 : 0)) - 1911;
 
-// holidays: array of "M/D" strings
+// holidays: array of manually added "M/D" strings
 var holidays = [];
+
+// Presets from 行政院人事行政總處 辦公日曆表 (平日國定假日與補假)
+var NATIONAL_HOLIDAYS = {
+  115: {
+    '1/1':   '開國紀念日',
+    '2/16':  '除夕',
+    '2/17':  '春節初一',
+    '2/18':  '春節初二',
+    '2/19':  '春節初三',
+    '2/20':  '小年夜補假',
+    '2/27':  '和平紀念日補假',
+    '4/3':   '兒童節補假',
+    '4/6':   '清明節補假',
+    '5/1':   '勞動節',
+    '6/19':  '端午節',
+    '9/25':  '中秋節',
+    '9/28':  '教師節',
+    '10/9':  '國慶日補假',
+    '10/26': '光復節補假',
+    '12/25': '行憲紀念日'
+  },
+  116: {
+    '1/1':   '開國紀念日',
+    '2/4':   '小年夜',
+    '2/5':   '除夕',
+    '2/8':   '春節初三',
+    '2/9':   '初一補假',
+    '2/10':  '初二補假',
+    '3/1':   '和平紀念日補假',
+    '4/5':   '清明節',
+    '4/6':   '兒童節補假',
+    '4/30':  '勞動節補假',
+    '6/9':   '端午節',
+    '9/15':  '中秋節',
+    '9/28':  '教師節',
+    '10/11': '國慶日補假',
+    '10/25': '光復節',
+    '12/24': '行憲紀念日補假',
+    '12/31': '開國紀念日補假'
+  }
+};
+
+// Tracks removed preset holidays per ROC year: { "116:4/30": true }
+var removedPresetHolidays = {};
 
 // outTraining: set of date-strings "YYYY-M-D" (AD)
 var outTraining = {};
@@ -23566,7 +23610,17 @@ var PALETTE = [
 function getADYear() { return rocYear + 1911; }
 function fmt(d)      { return (d.getMonth()+1) + '/' + d.getDate(); }
 function dateKey(d)  { return getADYear() + '-' + (d.getMonth()+1) + '-' + d.getDate(); }
-function isHoliday(d){ return holidays.indexOf(fmt(d)) !== -1; }
+function getHolidayName(d) {
+  var md = fmt(d);
+  var y = d.getFullYear() - 1911;
+  var yrMap = NATIONAL_HOLIDAYS[y];
+  if (yrMap && yrMap[md] && !removedPresetHolidays[y + ':' + md]) {
+    return yrMap[md];
+  }
+  if (holidays.indexOf(md) !== -1) return '假日';
+  return '';
+}
+function isHoliday(d){ return !!getHolidayName(d); }
 function tog(id)     { var el=document.getElementById(id); return el?el.checked:false; }
 
 function getCalWeeks() {
@@ -23614,6 +23668,7 @@ var currentDropTarget = null;
 function render() {
   renderCalendar();
   renderOutTrainingTags();
+  renderHolTags();
 }
 
 function renderCalendar() {
@@ -23654,7 +23709,7 @@ function renderCalendar() {
       if (isH) {
         var hb = document.createElement('div');
         hb.className = 'cell-hol-badge';
-        hb.textContent = '假日';
+        hb.textContent = getHolidayName(d) || '假日';
         cell.appendChild(hb);
         setupDropZone(cell); grid.appendChild(cell); return;
       }
@@ -23673,7 +23728,7 @@ function renderCalendar() {
       if (dow===3 && tog('tog_wed1') && !df['wed1']) cell.appendChild(fixedChip('07:30 神內晨會', dkey, 'wed1'));
       if (dow===3 && tog('tog_wed2') && !df['wed2']) cell.appendChild(fixedChip('12:30 神內午餐會', dkey, 'wed2'));
       if (dow===4 && tog('tog_thu1') && !df['thu1']) cell.appendChild(fixedChip('07:30 住院醫師晨會', dkey, 'thu1'));
-      if (dow===5 && tog('tog_fri')  && !df['fri'])  cell.appendChild(fixedChip('07:30 全院晨會', dkey, 'fri'));
+      if (dow===5 && shouldShowFriMorning(d) && !df['fri']) cell.appendChild(fixedChip('07:30 全院晨會', dkey, 'fri'));
 
       // ── Orange events for this date ───────────────
       var evs = orangeEvents.filter(function(e){ return e.dateKey===dkey; });
@@ -24151,45 +24206,141 @@ function addHoliday() {
   var m = val.match(/(\d+)[\/\-](\d+)/);
   if (!m) { showToast('格式：月/日'); return; }
   var norm = parseInt(m[1])+'/'+parseInt(m[2]);
-  if (holidays.indexOf(norm)===-1) holidays.push(norm);
+  var presetKey = rocYear + ':' + norm;
+  if (removedPresetHolidays[presetKey]) {
+    delete removedPresetHolidays[presetKey];
+  } else if (NATIONAL_HOLIDAYS[rocYear] && NATIONAL_HOLIDAYS[rocYear][norm]) {
+    // Already active preset holiday
+  } else if (holidays.indexOf(norm)===-1) {
+    holidays.push(norm);
+  }
   inp.value = '';
-  renderHolTags();
   render();
 }
 
-function removeHoliday(h) {
-  holidays = holidays.filter(function(x){ return x!==h; });
-  renderHolTags();
+function removeHoliday(h, isPreset) {
+  if (isPreset) {
+    removedPresetHolidays[rocYear + ':' + h] = true;
+  } else {
+    holidays = holidays.filter(function(x){ return x!==h; });
+  }
   render();
+}
+
+function restorePresetHolidays() {
+  var prefix = rocYear + ':';
+  Object.keys(removedPresetHolidays).forEach(function(k) {
+    if (k.indexOf(prefix) === 0) delete removedPresetHolidays[k];
+  });
+  render();
+  showToast('✓ 已恢復 ' + rocYear + ' 年預設國定假日');
 }
 
 function renderHolTags() {
   var c = document.getElementById('holTags');
+  if (!c) return;
   c.innerHTML = '';
-  holidays.slice().sort(function(a,b){
-    var ap=a.split('/').map(Number), bp=b.split('/').map(Number);
-    return ap[0]!==bp[0]?ap[0]-bp[0]:ap[1]-bp[1];
-  }).forEach(function(h) {
+
+  var yrMap = NATIONAL_HOLIDAYS[rocYear] || {};
+  var hasRemoved = Object.keys(removedPresetHolidays).some(function(k) {
+    return k.indexOf(rocYear + ':') === 0;
+  });
+
+  // Collect active preset holidays for the current month + all manual holidays
+  var items = [];
+  var monthPrefix = month + '/';
+  Object.keys(yrMap).forEach(function(md) {
+    if (md.indexOf(monthPrefix) === 0 && !removedPresetHolidays[rocYear + ':' + md]) {
+      items.push({ md: md, label: md + ' ' + yrMap[md], isPreset: true });
+    }
+  });
+  holidays.forEach(function(md) {
+    if (!yrMap[md] || removedPresetHolidays[rocYear + ':' + md]) {
+      items.push({ md: md, label: md, isPreset: false });
+    }
+  });
+
+  items.sort(function(a, b) {
+    var ap = a.md.split('/').map(Number), bp = b.md.split('/').map(Number);
+    return ap[0] !== bp[0] ? ap[0] - bp[0] : ap[1] - bp[1];
+  });
+
+  items.forEach(function(it) {
     var tag = document.createElement('span');
     tag.className = 'hol-tag';
-    tag.appendChild(document.createTextNode(h+' '));
+    if (it.isPreset) {
+      tag.style.background = '#FEF3C7';
+      tag.style.borderColor = '#FCD34D';
+      tag.style.color = '#92400E';
+    }
+    tag.appendChild(document.createTextNode(it.label + ' '));
     var btn = document.createElement('button');
     btn.textContent = '×';
-    btn.onclick = (function(hh){ return function(){ removeHoliday(hh); }; })(h);
+    btn.onclick = (function(md, isP){ return function(){ removeHoliday(md, isP); }; })(it.md, it.isPreset);
     tag.appendChild(btn);
     c.appendChild(tag);
   });
+
+  var yrCount = Object.keys(yrMap).length;
+  if (yrCount > 0) {
+    var note = document.createElement('div');
+    note.style.cssText = 'width:100%;font-size:10px;color:var(--text3);margin-top:4px;display:flex;align-items:center;justify-content:space-between;gap:6px;';
+    var txt = document.createElement('span');
+    txt.textContent = '已預設 ' + rocYear + ' 年國定假日（本月 ' + items.filter(function(x){return x.isPreset;}).length + ' 天／全年 ' + yrCount + ' 天）';
+    note.appendChild(txt);
+    if (hasRemoved) {
+      var rBtn = document.createElement('button');
+      rBtn.type = 'button';
+      rBtn.textContent = '↺ 恢復';
+      rBtn.style.cssText = 'border:1px solid var(--border);background:#fff;color:var(--text2);border-radius:4px;padding:1px 6px;font-size:10px;cursor:pointer;';
+      rBtn.onclick = restorePresetHolidays;
+      note.appendChild(rBtn);
+    }
+    c.appendChild(note);
+  }
 }
 
 // ══════════════════════════════════════════════════════
 //  MONTH NAV
 // ══════════════════════════════════════════════════════
+var _lastIs116 = null;
+
+function isFirstOrThirdFriday(d) {
+  var friNum = Math.floor((d.getDate() - 1) / 7) + 1;
+  return friNum === 1 || friNum === 3;
+}
+
+function shouldShowFriMorning(d) {
+  if (!tog('tog_fri')) return false;
+  var dRocYear = d.getFullYear() - 1911;
+  if (dRocYear >= 116) return isFirstOrThirdFriday(d);
+  return true;
+}
+
+function updateFriMorningLabel() {
+  var friLabel = document.getElementById('lbl_fri');
+  if (friLabel) {
+    friLabel.textContent = rocYear >= 116 ? '週五 07:30 全院晨會（每月第1、3週）' : '週五 07:30 全院晨會';
+  }
+}
+
+function syncFixedTogglesForYear(force) {
+  var is116 = rocYear >= 116;
+  if (force || _lastIs116 !== is116) {
+    var thuEl = document.getElementById('tog_thu1');
+    if (thuEl) thuEl.checked = !is116;
+    _lastIs116 = is116;
+  }
+  updateFriMorningLabel();
+}
+
 function changeMonth(delta) {
   month += delta;
   if (month<1)  { month=12; rocYear--; }
   if (month>12) { month=1;  rocYear++; }
   document.getElementById('rocYear').value  = rocYear;
   document.getElementById('monthSel').value = month;
+  syncFixedTogglesForYear(false);
   seedIfNeeded();
   render();
   updatePGYStatusUI();
@@ -24198,6 +24349,7 @@ function changeMonth(delta) {
 function onYearMonthChange() {
   rocYear = parseInt(document.getElementById('rocYear').value);
   month   = parseInt(document.getElementById('monthSel').value);
+  syncFixedTogglesForYear(false);
   seedIfNeeded();
   render();
   updatePGYStatusUI();
@@ -24298,7 +24450,7 @@ function generateDocx() {
         if (!inM) {
           paras.push(mkPara(mkRun('',BLACK,20)));
         } else if (isH) {
-          paras.push(mkPara(mkRun('假日',BLACK,20)));
+          paras.push(mkPara(mkRun(getHolidayName(d) || '假日',BLACK,20)));
         } else {
           // Out-training note
           if (outTraining[dkey]) paras.push(mkPara(mkRun('院外訓練同步進行','4A7C59',18,true)));
@@ -24309,7 +24461,7 @@ function generateDocx() {
           if (dow===3 && tog('tog_wed1') && !ddf['wed1']) paras.push(mkPara(mkRun('07:30 神內晨會',BLACK,20)));
           if (dow===3 && tog('tog_wed2') && !ddf['wed2']) paras.push(mkPara(mkRun('12:30 神內午餐會',BLACK,20)));
           if (dow===4 && tog('tog_thu1') && !ddf['thu1']) paras.push(mkPara(mkRun('07:30住院醫師晨會',BLACK,20)));
-          if (dow===5 && tog('tog_fri')  && !ddf['fri'])  paras.push(mkPara(mkRun('07:30全院晨會',BLACK,20)));
+          if (dow===5 && shouldShowFriMorning(d) && !ddf['fri']) paras.push(mkPara(mkRun('07:30全院晨會',BLACK,20)));
 
           // Orange events
           var evs = orangeEvents.filter(function(e){ return e.dateKey===dkey; });
@@ -24374,7 +24526,9 @@ function generateDocx() {
                       {time:'15:30',act:'神放跨科討論會',loc:'友誼大樓F202會議室',doc:'連立明主任'}]},
     {week:'W4',rows:[{time:'08:30',act:'門診教學',loc:'B1門診146診(家醫科診區)',doc:'林威佑醫師'}]},
     {week:'W5',rows:[{time:'14:00',act:'門診教學',loc:'B2 門診 188 診(神經科診區)',doc:'葉鎧境醫師'}]},
-    {week:'W4/W5',rows:[{time:'07:30',act:'住院醫師晨會、全院晨會',loc:'B1大會議室',doc:''}]}
+    (rocYear >= 116
+      ? {week:'W5',rows:[{time:'07:30',act:'全院晨會（每月第1、3週）',loc:'B1大會議室',doc:''}]}
+      : {week:'W4/W5',rows:[{time:'07:30',act:'住院醫師晨會、全院晨會',loc:'B1大會議室',doc:''}]})
   ];
 
   refData.forEach(function(g){
@@ -24767,11 +24921,6 @@ function seedDefaultEvents() {
     return null;
   }
 
-  // 預設國定假日 (115年10月: 10/9 雙十國慶連假)
-  if (rocYear === 115 && month === 10) {
-    if (holidays.indexOf('10/9') === -1) holidays.push('10/9');
-  }
-
   // (1) 教學住診 on 1st, 2nd, 3rd, and 4th Monday of month
   [1, 2, 3, 4].forEach(function(n) {
     var mon = nthInMonthDay(0, n);
@@ -24833,7 +24982,9 @@ function seedIfNeeded() {
   }
 }
 
+document.getElementById('rocYear').value = rocYear;
 document.getElementById('monthSel').value = month;
+syncFixedTogglesForYear(true);
 renderPalette();
 seedIfNeeded();
 render();
@@ -24952,6 +25103,7 @@ function getCurrentStateData() {
     rocYear: rocYear,
     month: month,
     holidays: holidays.slice(),
+    removedPresetHolidays: Object.assign({}, removedPresetHolidays),
     outTraining: Object.assign({}, outTraining),
     orangeEvents: JSON.parse(JSON.stringify(orangeEvents)),
     nextId: nextId,
@@ -24973,6 +25125,7 @@ function restoreStateData(data) {
   if (data.rocYear) rocYear = parseInt(data.rocYear);
   if (data.month) month = parseInt(data.month);
   if (data.holidays) holidays = data.holidays.slice();
+  if (data.removedPresetHolidays) removedPresetHolidays = Object.assign({}, data.removedPresetHolidays);
   if (data.outTraining) outTraining = Object.assign({}, data.outTraining);
   if (data.orangeEvents) orangeEvents = JSON.parse(JSON.stringify(data.orangeEvents));
   if (data.nextId) nextId = data.nextId;
@@ -24989,6 +25142,8 @@ function restoreStateData(data) {
 
   document.getElementById('rocYear').value = rocYear;
   document.getElementById('monthSel').value = month;
+  _lastIs116 = rocYear >= 116;
+  updateFriMorningLabel();
 
   render();
 }
@@ -25156,7 +25311,8 @@ function openScheduleIGGenerator() {
       var dkey = dateKey(d);
       var dStr = fmt(d);
       if (isHoliday(d)) {
-        specialEvents.push({ date: dStr, dow: weekdays[di], text: '國定／休假日', kind: 'holiday' });
+        var hName = getHolidayName(d);
+        specialEvents.push({ date: dStr, dow: weekdays[di], text: hName && hName !== '假日' ? ('國定假日：' + hName) : '國定／休假日', kind: 'holiday' });
         return;
       }
       if (outTraining[dkey]) {
