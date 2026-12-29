@@ -1746,9 +1746,12 @@ function drawSchWeekly(sch, t, pageNum, totalPages) {
     if (grouped[item.week]) grouped[item.week].push(item);
   });
 
-  // 找出週一 13:10 團隊會議日期
+  // 找出週一 13:10 團隊會議日期 & 神放跨科討論會特定日期
   const mon1310Dates = (sch.specialEvents || [])
     .filter(e => e.kind === 'mon1310' || (e.dow === 'W1' && e.text.includes('13:10')))
+    .map(e => e.date);
+  const neuroDates = (sch.specialEvents || [])
+    .filter(e => e.kind === 'neuro' || (e.text || '').includes('神放跨科討論會'))
     .map(e => e.date);
 
   // 合併 W4/W5 晨會提示在底部
@@ -1785,6 +1788,35 @@ function drawSchWeekly(sch, t, pageNum, totalPages) {
         ctx.font = `800 ${is11 ? 24 : 28}px "Noto Sans TC", sans-serif`;
         ctx.fillText(`⭐ ${mon1310Dates.join('、')} 跨團隊會議改為 13:10 召開`, 265, y + topPad + lineStep * 2);
       }
+    } else if (wk === 'W3') {
+      const topPad = is11 ? 16 : 24;
+      const lineStep = is11 ? 38 : 48;
+      const baseItems = items.filter(it => !it.act.includes('神放跨科討論會'));
+      const neuroLocItem = items.find(it => it.act.includes('神放跨科討論會'));
+      if (baseItems.length >= 2) {
+        ctx.fillStyle = t.dark;
+        ctx.font = `700 ${is11 ? 21 : 24}px "Noto Sans TC", sans-serif`;
+        ctx.fillText(`${baseItems[0].time} ${baseItems[0].act}（${baseItems[0].loc}）`, 265, y + topPad);
+        ctx.fillText(`${baseItems[1].time} ${baseItems[1].act}（${baseItems[1].loc}）`, 265, y + topPad + lineStep);
+      } else if (baseItems.length === 1) {
+        const it = baseItems[0];
+        ctx.fillStyle = t.dark;
+        ctx.font = `800 ${is11 ? 25 : 29}px "Noto Sans TC", sans-serif`;
+        ctx.fillText(`${it.time} ${it.act}`, 265, y + topPad);
+        ctx.fillStyle = t.muted;
+        ctx.font = `700 ${is11 ? 22 : 25}px "Noto Sans TC", sans-serif`;
+        ctx.fillText(`📍 ${it.loc}${it.doc ? ' · ' + it.doc : ''}`, 265, y + topPad + lineStep);
+      }
+      if (neuroDates.length > 0) {
+        ctx.fillStyle = t.purple;
+        ctx.font = `800 ${is11 ? 21 : 24}px "Noto Sans TC", sans-serif`;
+        const locHint = neuroLocItem && neuroLocItem.loc ? `（${neuroLocItem.loc}）` : '（僅特定日期）';
+        ctx.fillText(`⭐ 15:30 神放跨科討論會：${neuroDates.join('、')}${locHint}`, 265, y + topPad + lineStep * 2);
+      } else {
+        ctx.fillStyle = t.muted;
+        ctx.font = `700 ${is11 ? 21 : 24}px "Noto Sans TC", sans-serif`;
+        ctx.fillText('※ 神放跨科討論會僅特定日期召開（本月無）', 265, y + topPad + lineStep * 2);
+      }
     } else if (items.length === 1) {
       const it = items[0];
       ctx.fillStyle = t.dark;
@@ -1799,9 +1831,13 @@ function drawSchWeekly(sch, t, pageNum, totalPages) {
       const step = is11 ? (twoRows ? 46 : 38) : (twoRows ? 62 : 46);
       items.slice(0, 3).forEach(it => {
         ctx.fillStyle = t.dark;
-        const fSize = is11 ? (twoRows ? 22 : 21) : (twoRows ? 26 : 24);
+        const isFriGrand = wk === 'W5' && it.act.includes('全院晨會');
+        const label = isFriGrand
+          ? `${it.time} 全院晨會（請注意醫院公布日期｜${it.loc}）`
+          : `${it.time} ${it.act}（${it.loc}）`;
+        const fSize = is11 ? (isFriGrand ? 20 : (twoRows ? 22 : 21)) : (isFriGrand ? 23 : (twoRows ? 26 : 24));
         ctx.font = `700 ${fSize}px "Noto Sans TC", sans-serif`;
-        ctx.fillText(`${it.time} ${it.act}（${it.loc}）`, 265, iy);
+        ctx.fillText(label, 265, iy);
         iy += step;
       });
     }
@@ -1810,12 +1846,12 @@ function drawSchWeekly(sch, t, pageNum, totalPages) {
 
   if (!is11) {
     ctx.fillStyle = t.muted;
-    ctx.font = '700 24px "Noto Sans TC", sans-serif';
+    ctx.font = '700 23px "Noto Sans TC", sans-serif';
     ctx.textBaseline = 'top';
     const is116 = parseInt(sch.year, 10) >= 116;
     const morningNote = is116
-      ? '💡 116/1 起：週四住院醫師晨會取消；週五全院晨會改為每月第 1、3 週（B1大會議室）'
-      : '💡 週四、週五 07:30 另有住院醫師晨會／全院晨會（B1大會議室）';
+      ? '💡 116/1 起：週四住院醫師晨會取消；週五全院晨會第 1、3 週（請注意醫院公布日期）'
+      : '💡 週四、週五 07:30 另有住院醫師晨會／全院晨會（週五請注意醫院公布日期）';
     ctx.fillText(morningNote, 64, y + 6);
   }
 
