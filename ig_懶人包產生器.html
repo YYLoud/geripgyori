@@ -969,7 +969,8 @@ function parseScheduleDocx(xmlStr) {
       // 因為 rowSpan，有些列只有 4 欄，有些有 5 欄
       let offset = 0;
       if (cells.length === 5) {
-        currentWeek = cells[0].map(x => x.text).join('');
+        const wkTxt = cells[0].map(x => x.text).join('').trim();
+        if (wkTxt) currentWeek = wkTxt;
         offset = 1;
       } else {
         // 檢查第一欄是否為空的 vMerge cell
@@ -1777,11 +1778,13 @@ function drawSchWeekly(sch, t, pageNum, totalPages) {
       ctx.font = `700 ${is11 ? 26 : 30}px "Noto Sans TC", sans-serif`;
       ctx.fillText(`📍 ${it.loc}${it.doc ? ' · ' + it.doc : ''}`, 265, y + (is11 ? 74 : 98));
     } else if (items.length > 1) {
-      let iy = y + (is11 ? 14 : 22);
-      const step = is11 ? 38 : (items.length === 2 ? 64 : 46);
+      const twoRows = items.length === 2;
+      let iy = y + (is11 ? (twoRows ? 24 : 14) : (twoRows ? 34 : 22));
+      const step = is11 ? (twoRows ? 46 : 38) : (twoRows ? 62 : 46);
       items.slice(0, 3).forEach(it => {
         ctx.fillStyle = t.dark;
-        ctx.font = `700 ${is11 ? 25 : (items.length === 2 ? 32 : 28)}px "Noto Sans TC", sans-serif`;
+        const fSize = is11 ? (twoRows ? 22 : 21) : (twoRows ? 26 : 24);
+        ctx.font = `700 ${fSize}px "Noto Sans TC", sans-serif`;
         ctx.fillText(`${it.time} ${it.act}（${it.loc}）`, 265, iy);
         iy += step;
       });
@@ -1791,11 +1794,11 @@ function drawSchWeekly(sch, t, pageNum, totalPages) {
 
   if (!is11) {
     ctx.fillStyle = t.muted;
-    ctx.font = '700 28px "Noto Sans TC", sans-serif';
+    ctx.font = '700 24px "Noto Sans TC", sans-serif';
     ctx.textBaseline = 'top';
     const is116 = parseInt(sch.year, 10) >= 116;
     const morningNote = is116
-      ? '💡 每月第 1、3 週週五 07:30 另有全院晨會（B1大會議室）'
+      ? '💡 116/1 起：週四住院醫師晨會取消；週五全院晨會改為每月第 1、3 週（B1大會議室）'
       : '💡 週四、週五 07:30 另有住院醫師晨會／全院晨會（B1大會議室）';
     ctx.fillText(morningNote, 64, y + 6);
   }

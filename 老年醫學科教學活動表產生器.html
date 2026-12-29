@@ -23389,7 +23389,7 @@ body { font-family: 'Noto Sans TC', sans-serif; background: var(--bg); color: va
       <div class="switch-row"><label class="sw"><input type="checkbox" id="tog_tue" checked onchange="render()"><span class="sw-track"></span></label><span>週二 09:00 晨會（含個案討論）</span></div>
       <div class="switch-row"><label class="sw"><input type="checkbox" id="tog_wed1" checked onchange="render()"><span class="sw-track"></span></label><span>週三 07:30 神內晨會</span></div>
       <div class="switch-row"><label class="sw"><input type="checkbox" id="tog_wed2" checked onchange="render()"><span class="sw-track"></span></label><span>週三 12:30 神內午餐會</span></div>
-      <div class="switch-row"><label class="sw"><input type="checkbox" id="tog_thu1" checked onchange="render()"><span class="sw-track"></span></label><span>週四 07:30 住院醫師晨會</span></div>
+      <div class="switch-row"><label class="sw"><input type="checkbox" id="tog_thu1" checked onchange="render()"><span class="sw-track"></span></label><span id="lbl_thu1">週四 07:30 住院醫師晨會</span></div>
       <div class="switch-row"><label class="sw"><input type="checkbox" id="tog_fri" checked onchange="render()"><span class="sw-track"></span></label><span id="lbl_fri">週五 07:30 全院晨會</span></div>
     </div>
 
@@ -24318,6 +24318,10 @@ function shouldShowFriMorning(d) {
 }
 
 function updateFriMorningLabel() {
+  var thuLabel = document.getElementById('lbl_thu1');
+  if (thuLabel) {
+    thuLabel.textContent = rocYear >= 116 ? '週四 07:30 住院醫師晨會（116/1起取消）' : '週四 07:30 住院醫師晨會';
+  }
   var friLabel = document.getElementById('lbl_fri');
   if (friLabel) {
     friLabel.textContent = rocYear >= 116 ? '週五 07:30 全院晨會（每月第1、3週）' : '週五 07:30 全院晨會';
@@ -24524,12 +24528,16 @@ function generateDocx() {
     {week:'W3',rows:[{time:'07:30',act:'神內晨會',loc:'友誼大樓F207會議室',doc:'連立明主任'},
                       {time:'12:30',act:'神內午餐會',loc:'友誼大樓F202會議室',doc:'連立明主任'},
                       {time:'15:30',act:'神放跨科討論會',loc:'友誼大樓F202會議室',doc:'連立明主任'}]},
-    {week:'W4',rows:[{time:'08:30',act:'門診教學',loc:'B1門診146診(家醫科診區)',doc:'林威佑醫師'}]},
-    {week:'W5',rows:[{time:'14:00',act:'門診教學',loc:'B2 門診 188 診(神經科診區)',doc:'葉鎧境醫師'}]},
-    (rocYear >= 116
-      ? {week:'W5',rows:[{time:'07:30',act:'全院晨會（每月第1、3週）',loc:'B1大會議室',doc:''}]}
-      : {week:'W4/W5',rows:[{time:'07:30',act:'住院醫師晨會、全院晨會',loc:'B1大會議室',doc:''}]})
-  ];
+    {week:'W4',rows:[{time:'08:30',act:'門診教學',loc:'B1門診146診(家醫科診區)',doc:'林威佑醫師'}]}
+  ].concat(rocYear >= 116
+    ? [{week:'W5',rows:[
+        {time:'07:30',act:'全院晨會（每月第1、3週）',loc:'B1大會議室',doc:''},
+        {time:'14:00',act:'門診教學',loc:'B2 門診 188 診(神經科診區)',doc:'葉鎧境醫師'}
+      ]}]
+    : [
+        {week:'W5',rows:[{time:'14:00',act:'門診教學',loc:'B2 門診 188 診(神經科診區)',doc:'葉鎧境醫師'}]},
+        {week:'W4/W5',rows:[{time:'07:30',act:'住院醫師晨會、全院晨會',loc:'B1大會議室',doc:''}]}
+      ]);
 
   refData.forEach(function(g){
     g.rows.forEach(function(r,ri){
@@ -25391,9 +25399,15 @@ function openScheduleIGGenerator() {
     { week: 'W1', time: '12:10', act: '跨團隊會議', loc: '友誼大樓會議室(請見Line群組通知)', doc: '' },
     { week: 'W2', time: '09:00', act: '晨會、個案討論、Journal Reading', loc: '7K討論室', doc: '林威佑醫師' },
     { week: 'W3', time: '07:30', act: '神內晨會／12:30神內午餐會', loc: '友誼大樓', doc: '連立明主任' },
-    { week: 'W4', time: '08:30', act: '門診教學', loc: 'B1門診146診(家醫科診區)', doc: '林威佑醫師' },
-    { week: 'W5', time: '14:00', act: '門診教學', loc: 'B2門診188診(神經科診區)', doc: '葉鎧境醫師' }
-  ];
+    { week: 'W4', time: '08:30', act: '門診教學', loc: 'B1門診146診(家醫科診區)', doc: '林威佑醫師' }
+  ].concat(rocYear >= 116
+    ? [
+        { week: 'W5', time: '07:30', act: '全院晨會（每月第1、3週）', loc: 'B1大會議室', doc: '' },
+        { week: 'W5', time: '14:00', act: '門診教學', loc: 'B2門診188診(神經科診區)', doc: '葉鎧境醫師' }
+      ]
+    : [
+        { week: 'W5', time: '14:00', act: '門診教學', loc: 'B2門診188診(神經科診區)', doc: '葉鎧境醫師' }
+      ]);
 
   try {
     localStorage.setItem('geripgy_ig_bridge_schedule', JSON.stringify({
