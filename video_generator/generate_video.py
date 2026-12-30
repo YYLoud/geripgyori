@@ -1885,10 +1885,18 @@ def load_pronunciation(path: Path) -> dict[str, list[list[str]]]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+_DIGIT_TO_ZH = str.maketrans("0123456789", "零一二三四五六七八九")
+_ZH_TO_DIGIT = str.maketrans("零一二三四五六七八九", "0123456789")
+_EXT_NUM_RE = re.compile(r"(分機|簡碼|專線|電話|病歷號)(\s*)(\d{3,10})")
+_EXT_ZH_RE = re.compile(r"(分機|簡碼|專線|電話|病歷號)(\s*)([零一二三四五六七八九]{3,10})")
+
+
 def apply_tts_pronunciation(text: str, rules: dict[str, list[list[str]]]) -> str:
     res = text
     for pattern, repl in rules.get("tts_replace", []):
         res = res.replace(pattern, repl)
+    # 將分機／簡碼／專線／電話／病歷號後的連續數字轉為逐字中文數字，避免 TTS 唸成「幾萬幾千」
+    res = _EXT_NUM_RE.sub(lambda m: f"{m.group(1)}{m.group(2)}{m.group(3).translate(_DIGIT_TO_ZH)}", res)
     return res
 
 
@@ -1896,6 +1904,8 @@ def restore_subtitle_terms(text: str, rules: dict[str, list[list[str]]]) -> str:
     res = text
     for spoken, display in rules.get("subtitle_restore", []):
         res = res.replace(spoken, display)
+    # 字幕還原回阿拉伯數字（例如「分機 八五一五二七」→「分機 851527」）
+    res = _EXT_ZH_RE.sub(lambda m: f"{m.group(1)}{m.group(2)}{m.group(3).translate(_ZH_TO_DIGIT)}", res)
     # 整理英文縮寫之間多餘空白與首尾標點
     res = re.sub(r"\s{2,}", " ", res).strip()
     res = res.strip("，、；：")
