@@ -327,6 +327,25 @@ body {
   transform: translate(2px, -2px);
 }
 
+.local-note {
+  font-family: 'Noto Sans TC', sans-serif;
+  font-size: 0.72rem;
+  color: #7A4F10;
+  background: var(--gold-bg);
+  border: 1px solid #EBD09B;
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  line-height: 1.55;
+}
+
+.local-note code {
+  font-family: Consolas, monospace;
+  font-size: 0.7rem;
+  background: rgba(255, 255, 255, 0.8);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
 /* Card accent colors */
 .card-1 { --card-accent: #1B5E8A; }
 .card-2 { --card-accent: #0F6E56; }
@@ -484,6 +503,11 @@ body {
       <div class="tool-icon">🎬</div>
       <h2>Orientation 9:16 影片產生器</h2>
       <p>將 Orientation 手冊與教學活動表 (.docx) 自動配音並燒錄繁體中文字幕，輸出 LINE 群組專用直式短片。</p>
+      <div class="local-note">
+        <strong>使用方式：</strong><br>
+        • <strong>雲端版</strong>：免安裝直接開啟（閒置喚醒約需 30～60 秒）。<br>
+        • <strong>本機版</strong>：請先雙擊資料夾內 <code>video_generator\啟動影片產生器.bat</code> 並保持黑視窗開啟，再點擊本機版連結（未啟動會顯示拒絕連線）。
+      </div>
       <div class="tool-tags">
         <span class="tag gold">雲端版 / 本機版</span>
         <span class="tag">自動配音</span>
