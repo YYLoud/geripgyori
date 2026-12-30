@@ -1983,19 +1983,30 @@ def _cjk_weight(text: str) -> float:
     return w
 
 
-async def _synthesize_one_tts(
+FALLBACK_VOICES = [
+    "zh-TW-HsiaoChenNeural",
+    "zh-TW-HsiaoYuNeural",
+    "zh-TW-YunJheNeural",
+]
+
+
+async def _try_tts_once(
     spoken_text: str,
     voice: str,
     rate: str,
     mp3_path: Path,
+    boundary: str = "WordBoundary",
 ) -> list[dict[str, Any]]:
-    communicate = edge_tts.Communicate(spoken_text, voice=voice, rate=rate, boundary="WordBoundary")
+    communicate = edge_tts.Communicate(spoken_text, voice=voice, rate=rate, boundary=boundary)
     boundaries: list[dict[str, Any]] = []
+    audio_bytes = 0
     with mp3_path.open("wb") as f:
         async for chunk in communicate.stream():
             ctype = chunk.get("type")
             if ctype == "audio":
-                f.write(chunk["data"])
+                data = chunk["data"]
+                f.write(data)
+                audio_bytes += len(data)
             elif ctype in ("WordBoundary", "SentenceBoundary"):
                 boundaries.append({
                     "type": ctype,
@@ -2003,7 +2014,39 @@ async def _synthesize_one_tts(
                     "duration": chunk["duration"] / 10_000_000.0,
                     "text": chunk.get("text", ""),
                 })
+    if audio_bytes == 0:
+        raise RuntimeError(f"語音服務未回傳任何音訊資料（voice={voice}）")
     return boundaries
+
+
+async def _synthesize_one_tts(
+    spoken_text: str,
+    voice: str,
+    rate: str,
+    mp3_path: Path,
+) -> list[dict[str, Any]]:
+    # 先對指定聲線重試 2 次（處理 Edge TTS 暫時性 1006 斷線），若仍失敗則自動切換備援台灣聲線
+    attempts: list[tuple[str, str]] = [
+        (voice, "WordBoundary"),
+        (voice, "WordBoundary"),
+        (voice, "SentenceBoundary"),
+    ]
+    for fb in FALLBACK_VOICES:
+        if fb != voice:
+            attempts.append((fb, "WordBoundary"))
+
+    last_err: Exception | None = None
+    for idx, (v, bnd) in enumerate(attempts):
+        try:
+            if idx > 0:
+                await asyncio.sleep(min(2.0, 0.7 * idx))
+            if v != voice:
+                print(f"  [TTS 備援] {voice} 暫時無法連線，改用 {v} 合成語音...")
+            return await _try_tts_once(spoken_text, voice=v, rate=rate, mp3_path=mp3_path, boundary=bnd)
+        except Exception as exc:  # noqa: BLE001
+            last_err = exc
+            print(f"  [TTS 重試 {idx + 1}/{len(attempts)}] voice={v} ({bnd}) 失敗：{exc}")
+    raise RuntimeError(f"所有台灣語音皆暫時無法連線，請稍後再試或檢查網路。最後錯誤：{last_err}") from last_err
 
 
 def probe_audio_duration(ffmpeg_exe: str, audio_path: Path) -> float:
