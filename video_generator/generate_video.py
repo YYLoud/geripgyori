@@ -521,10 +521,35 @@ def _spoken_doc(doc: str) -> str:
     return f"{doc} 醫師"
 
 
+def _fmt_spoken_hm(h: int, m: int, include_period: bool = True) -> str:
+    if h < 12:
+        period, h12 = "上午", h
+    elif h == 12:
+        period, h12 = "中午", 12
+    elif h < 18:
+        period, h12 = "下午", h - 12
+    else:
+        period, h12 = "晚上", h - 12
+    prefix = period if include_period else ""
+    return f"{prefix}{h12}點{m}分" if m else f"{prefix}{h12}點"
+
+
+def _spoken_time_range(match: re.Match[str]) -> str:
+    h1, m1, h2, m2 = (int(match.group(i)) for i in range(1, 5))
+    start_str = _fmt_spoken_hm(h1, m1, include_period=True)
+    # 若起訖在同一時段（例如 11:00-12:00 或 14:00-16:00），結束時間省略重複的上午/下午
+    same_period = (h1 < 12 and h2 <= 12) or (12 < h1 < 18 and 12 < h2 < 18) or (h1 >= 18 and h2 >= 18)
+    end_str = _fmt_spoken_hm(h2, m2, include_period=not same_period)
+    return f"{start_str}至{end_str}"
+
+
 def _spoken_event_text(text: str) -> str:
-    """整理活動字串（如 07:30 神內晨會12:30 神內午餐會）以便流暢朗讀。"""
+    """整理活動字串（如 07:30 神內晨會12:30 神內午餐會、11:00-12:00 回饋會議）以便流暢朗讀。"""
     s = text.replace("／", "或").replace("（", "，").replace("）", "")
-    s = re.sub(r"(?<=[^\d\s、，；])(\d{1,2}:\d{2})", r"、\1", s)
+    # 先在緊貼中文字後的時間前補頓號，但不破壞時間區間（如 11:00-12:00）
+    s = re.sub(r"(?<=[^\d\s、，；\-–—~～至到])(\d{1,2}:\d{2})", r"、\1", s)
+    # 將時間區間（11:00-12:00、14:00~15:30）轉為自然口語（上午11點至12點、下午2點至3點30分）
+    s = re.sub(r"(\d{1,2}):(\d{2})\s*[-–—~～]\s*(\d{1,2}):(\d{2})", _spoken_time_range, s)
     s = re.sub(r"^[、，]+|[、，]+$", "", s)
     return s
 
