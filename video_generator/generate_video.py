@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import functools
+import gc
 import io
 import json
 import math
@@ -2173,10 +2174,22 @@ def build_video(
         clip_paths: list[Path] = []
         cumulative_start = 0.0
 
+        low_mem = bool(
+            os.environ.get("RENDER")
+            or os.environ.get("CLOUD_MODE") == "1"
+            or os.environ.get("LOW_MEM_MODE") == "1"
+        )
         ff_threads = os.environ.get("FFMPEG_THREADS", "").strip()
-        if not ff_threads and (os.environ.get("RENDER") or os.environ.get("CLOUD_MODE") == "1"):
-            ff_threads = "2"
+        if not ff_threads and low_mem:
+            ff_threads = "1"
         thread_args = ["-threads", ff_threads] if ff_threads else []
+        video_fps = "15" if low_mem else "30"
+        input_fps = "2" if low_mem else "30"
+        x264_low_mem_args = (
+            ["-preset", "ultrafast", "-x264-params", "rc-lookahead=10:ref=1:bframes=0"]
+            if low_mem
+            else ["-preset", "veryfast"]
+        )
 
         for idx, slide in enumerate(slides, 1):
             pct = int(5 + (idx - 1) / total * 72)
@@ -2187,6 +2200,9 @@ def build_video(
             clip_path = temp_root / f"slide_{idx:02d}.mp4"
 
             render_slide(slide, theme, idx, total, png_path)
+            if low_mem:
+                with Image.open(png_path) as im:
+                    im.resize((720, 1280), Image.Resampling.LANCZOS).save(png_path, format="PNG")
 
             spoken = apply_tts_pronunciation(slide["narration"], pron_rules)
             boundaries = asyncio.run(_synthesize_one_tts(spoken, voice=voice, rate=rate, mp3_path=mp3_path))
@@ -2204,17 +2220,21 @@ def build_video(
             delay_ms = int(round(LEAD_IN_SEC * 1000))
             _run_ffmpeg([
                 ffmpeg_exe, "-y",
-                "-loop", "1", "-framerate", "30", "-i", str(png_path),
+                "-loop", "1", "-framerate", input_fps, "-i", str(png_path),
                 "-i", str(mp3_path),
                 "-af", f"adelay={delay_ms}|{delay_ms},apad=pad_dur={TAIL_OUT_SEC}",
                 "-t", f"{slide_dur:.3f}",
-                "-c:v", "libx264", *thread_args, "-preset", "veryfast", "-tune", "stillimage",
-                "-pix_fmt", "yuv420p", "-r", "30",
+                "-c:v", "libx264", *thread_args, *x264_low_mem_args, "-tune", "stillimage",
+                "-pix_fmt", "yuv420p", "-r", video_fps,
                 "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
                 str(clip_path),
             ])
             clip_paths.append(clip_path)
             cumulative_start += slide_dur
+            if low_mem:
+                png_path.unlink(missing_ok=True)
+                mp3_path.unlink(missing_ok=True)
+                gc.collect()
 
         _report(80, "正在產生同步 SRT 與 ASS 字幕檔...")
         print("[3/4] 產生 SRT 與 ASS 字幕檔...")
@@ -2236,12 +2256,13 @@ def build_video(
         )
 
         # 使用 cwd=temp_root 與相對檔名 ass=subtitles.ass，避開 Windows 路徑冒號跳脫問題
+        final_crf = "23" if low_mem else "20"
         _run_ffmpeg(
             [
                 ffmpeg_exe, "-y",
                 "-i", str(merged_mp4),
                 "-vf", "ass=subtitles.ass",
-                "-c:v", "libx264", *thread_args, "-preset", "veryfast", "-pix_fmt", "yuv420p", "-crf", "20", "-movflags", "+faststart",
+                "-c:v", "libx264", *thread_args, *x264_low_mem_args, "-pix_fmt", "yuv420p", "-crf", final_crf, "-movflags", "+faststart",
                 "-c:a", "copy",
                 str(output_mp4.resolve()),
             ],

@@ -1193,12 +1193,32 @@ function pollJob(jobId) {
   const progressFill = document.getElementById('progressFill');
   const btn = document.getElementById('btnGenerate');
   const errBox = document.getElementById('genError');
+  let transientErrors = 0;
 
   state.pollTimer = setInterval(async () => {
     try {
       const res = await fetch(`/api/jobs/${jobId}`);
-      const job = await res.json();
-      if (!res.ok) throw new Error(job.error || '查詢進度失敗');
+      const rawText = await res.text();
+      let job = null;
+      try {
+        job = rawText ? JSON.parse(rawText) : null;
+      } catch {
+        job = null;
+      }
+
+      if (!job) {
+        transientErrors += 1;
+        if (transientErrors < 4) return; // 短暫網路波動重試
+        throw new Error('雲端伺服器暫時中斷或重啟（可能是免費方案記憶體不足），請稍候幾秒再試，或改勾選「拆成兩支短片」／使用本機版。');
+      }
+      transientErrors = 0;
+
+      if (!res.ok) {
+        if (res.status === 404) {
+          throw new Error('雲端伺服器剛剛重新啟動，本次進度已中斷。請重新點擊產生，或改用「拆成兩支短片」／本機版。');
+        }
+        throw new Error(job.error || '查詢進度失敗');
+      }
 
       const pct = Math.min(100, Math.max(0, job.progress || 0));
       progressMsg.textContent = job.message || '處理中...';
@@ -1225,7 +1245,7 @@ function pollJob(jobId) {
       errBox.textContent = e.message;
       errBox.classList.remove('hidden');
     }
-  }, 800);
+  }, 1000);
 }
 
 function renderResults(outputs) {

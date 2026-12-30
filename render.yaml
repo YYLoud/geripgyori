@@ -9,6 +9,8 @@ services:
     envVars:
       - key: CLOUD_MODE
         value: "1"
+      - key: LOW_MEM_MODE
+        value: "1"
       - key: FFMPEG_THREADS
-        value: "2"
+        value: "1"
       # 若需要存取密碼保護，請到 Render Dashboard -> Environment 手動新增 APP_PASSWORD
