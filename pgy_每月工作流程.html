@@ -822,7 +822,8 @@ body {
         確認文件內容都正確後，啟動本機影片產生器，匯入 Orientation 與教學活動表 <code>.docx</code>，微調講稿後產出附配音與燒錄字幕的 9:16 短片（適合直接傳至 LINE 群組）。
       </p>
       <div class="hint-box">
-        💡 <strong>本機啟動提醒：</strong>影片產生器需在電腦本機運行。請先雙擊資料夾內的 <code>video_generator\啟動影片產生器.bat</code>，待黑視窗啟動後再點擊下方按鈕開啟介面。
+        ☁️ <strong>雲端版提醒：</strong>免費雲端伺服器閒置 15 分鐘後會自動休眠，首次點擊約需等待 <strong>30～60 秒喚醒</strong>，產出後請直接下載 <code>.mp4</code> / <code>.srt</code>。<br>
+        💻 <strong>本機版備援：</strong>若影片較長或想直接在電腦跑，雙擊 <code>video_generator\啟動影片產生器.bat</code> 後點右側本機按鈕即可。
       </div>
       <div class="checklist">
         <label class="check-item">
@@ -835,8 +836,9 @@ body {
         </label>
       </div>
       <div class="action-row">
-        <a class="tool-btn" href="http://127.0.0.1:8765/" target="_blank">🎬 開啟本機影片產生器 (127.0.0.1:8765) ↗</a>
-        <button class="tool-btn secondary" type="button" id="copyVideoCmdBtn">📋 複製終端機啟動指令</button>
+        <a class="tool-btn" href="https://geri-video-generator.onrender.com" target="_blank">☁️ 開啟雲端影片產生器（Render） ↗</a>
+        <a class="tool-btn secondary" href="http://127.0.0.1:8765/" target="_blank">💻 本機版 (127.0.0.1:8765) ↗</a>
+        <button class="tool-btn secondary" type="button" id="copyVideoCmdBtn">📋 複製本機啟動指令</button>
       </div>
     </article>
 
