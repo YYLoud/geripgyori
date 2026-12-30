@@ -1034,6 +1034,59 @@ zone.addEventListener('drop', e => {
   if (file) handleFile(file);
 });
 
+const ROSTER_CACHE_KEY = 'geripgy_roster_cache_v1';
+
+function applyLoadedSchedule(result, monthList, hasContactInfo, fileName, savedAt, fromCache) {
+  scheduleData = result;
+  allMonths = monthList;
+
+  zone.classList.add('has-file');
+  document.getElementById('uploadTitle').textContent = '✓ ' + (fileName || '已載入 PGY 學程表');
+  const timeNote = savedAt ? ` · 上次上傳：${savedAt}` : '';
+  const cacheHint = fromCache ? '（已自動載入上次上傳資料，點擊或拖曳可更新檔案）' : '';
+  document.getElementById('uploadDesc').textContent =
+    `已載入 ${monthList.length} 個月份排班資料` +
+    (hasContactInfo ? '（含醫師簡碼與手機通訊錄）' : '') +
+    timeNote +
+    cacheHint;
+
+  buildMonthButtons();
+  renderAll();
+  document.getElementById('filterSection').style.display = 'block';
+  document.getElementById('resultSection').classList.add('visible');
+}
+
+function restoreCachedSchedule() {
+  try {
+    const raw = localStorage.getItem(ROSTER_CACHE_KEY);
+    if (raw) {
+      const cached = JSON.parse(raw);
+      if (cached && cached.result && Array.isArray(cached.monthList) && cached.monthList.length > 0) {
+        applyLoadedSchedule(
+          cached.result,
+          cached.monthList,
+          !!cached.hasContactInfo,
+          cached.fileName || '上次上傳的 PGY 學程表',
+          cached.savedAt || '',
+          true
+        );
+        return;
+      }
+    }
+    // 相容舊版：若先前已上傳過，嘗試從 geripgy_all_schedule_doctors 還原
+    const legacyRaw = localStorage.getItem('geripgy_all_schedule_doctors');
+    if (legacyRaw) {
+      const legacyResult = JSON.parse(legacyRaw);
+      if (legacyResult && typeof legacyResult === 'object') {
+        const months = Object.keys(legacyResult).sort((a, b) => Number(a) - Number(b));
+        if (months.length > 0) {
+          applyLoadedSchedule(legacyResult, months, false, '已記憶的 PGY 學程表', '', true);
+        }
+      }
+    }
+  } catch (e) {}
+}
+
 function handleFile(file) {
   const errEl = document.getElementById('parseError');
   errEl.style.display = 'none';
@@ -1042,20 +1095,20 @@ function handleFile(file) {
   reader.onload = function(e) {
     try {
       const { result, monthList, hasContactInfo } = parseExcel(new Uint8Array(e.target.result));
-      scheduleData = result;
-      allMonths = monthList;
+      const now = new Date();
+      const savedAt = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
       try {
         localStorage.setItem('geripgy_all_schedule_doctors', JSON.stringify(result));
+        localStorage.setItem(ROSTER_CACHE_KEY, JSON.stringify({
+          result,
+          monthList,
+          hasContactInfo: !!hasContactInfo,
+          fileName: file.name,
+          savedAt
+        }));
       } catch(errLS) {}
 
-      zone.classList.add('has-file');
-      document.getElementById('uploadTitle').textContent = '✓ ' + file.name;
-      document.getElementById('uploadDesc').textContent = `已載入 ${monthList.length} 個月份排班資料` + (hasContactInfo ? '（含醫師簡碼與手機通訊錄）' : '');
-
-      buildMonthButtons();
-      renderAll();
-      document.getElementById('filterSection').style.display = 'block';
-      document.getElementById('resultSection').classList.add('visible');
+      applyLoadedSchedule(result, monthList, hasContactInfo, file.name, savedAt, false);
     } catch (err) {
       errEl.textContent = '解析失敗：' + err.message;
       errEl.style.display = 'block';
@@ -1750,6 +1803,9 @@ function openInWebOutlook() {
   const url = `https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(toList.join(','))}&subject=${encodeURIComponent(subject)}`;
   window.open(url, '_blank', 'noopener');
 }
+
+// 頁面載入時自動還原上次上傳的 PGY 學程表
+restoreCachedSchedule();
 </script>
 
 <!-- Welcome Email Modal -->
