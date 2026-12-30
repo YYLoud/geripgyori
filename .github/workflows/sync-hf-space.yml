@@ -1,0 +1,40 @@
+name: Sync video_generator to Hugging Face Spaces
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "video_generator/**"
+      - ".github/workflows/sync-hf-space.yml"
+  workflow_dispatch:
+
+jobs:
+  sync-to-hf:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Push video_generator/ to Hugging Face Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE_REPO: ${{ secrets.HF_SPACE_REPO }}
+        run: |
+          if [ -z "$HF_TOKEN" ] || [ -z "$HF_SPACE_REPO" ]; then
+            echo "請先在 GitHub Repository Settings -> Secrets and variables -> Actions 設定 HF_TOKEN 與 HF_SPACE_REPO（例如 username/geri-video-generator）。"
+            exit 1
+          fi
+
+          rm -rf /tmp/hf_stage
+          mkdir -p /tmp/hf_stage
+          cp -r video_generator/. /tmp/hf_stage/
+          rm -rf /tmp/hf_stage/output /tmp/hf_stage/__pycache__ /tmp/hf_stage/config.json
+
+          cd /tmp/hf_stage
+          git init -b main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "Sync video_generator from GitHub (${GITHUB_SHA::7})"
+          git push --force "https://user:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE_REPO}" main

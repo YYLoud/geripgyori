@@ -1,0 +1,8 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Video generator local outputs & machine-specific config
+video_generator/output/
+video_generator/config.json

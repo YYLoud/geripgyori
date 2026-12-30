@@ -1,0 +1,40 @@
+{
+  "tts_replace": [
+    ["rt-PA", "r t P A"],
+    ["PGY", "P G Y"],
+    ["CGA", "C G A"],
+    ["EVT", "E V T"],
+    ["NCCT", "N C C T"],
+    ["CTA", "C T A"],
+    ["CTP", "C T P"],
+    ["PAC", "P A C"],
+    ["SOP", "S O P"],
+    ["V/S", "生命徵象"],
+    ["F/S", "指尖血糖"],
+    ["VS", "主治醫師"],
+    ["W1", "週一"],
+    ["W2", "週二"],
+    ["W3", "週三"],
+    ["W4", "週四"],
+    ["W5", "週五"],
+    ["7K", "7 K 病房"],
+    ["B1", "B 1 "],
+    ["B2", "B 2 "],
+    ["PT/APTT", "P T 與 A P T T"]
+  ],
+  "subtitle_restore": [
+    ["r t P A", "rt-PA"],
+    ["P G Y", "PGY"],
+    ["C G A", "CGA"],
+    ["E V T", "EVT"],
+    ["N C C T", "NCCT"],
+    ["C T A", "CTA"],
+    ["C T P", "CTP"],
+    ["P A C", "PAC"],
+    ["S O P", "SOP"],
+    ["7 K 病房", "7K"],
+    ["B 1 ", "B1"],
+    ["B 2 ", "B2"],
+    ["P T 與 A P T T", "PT/APTT"]
+  ]
+}
