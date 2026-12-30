@@ -1684,9 +1684,18 @@ function openInWebOutlook() {
   }
   const subject = document.getElementById('emailSubjectInput').value.trim();
   const body = document.getElementById('emailBodyInput').value;
-  const url = `https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(toList.join(','))}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+  // Auto-copy body to clipboard so we don't put long CJK body in query string
+  // (avoids Microsoft Entra ID AADSTS90015: Requested query string is too long)
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(body).catch(() => fallbackCopy(body));
+  } else {
+    fallbackCopy(body);
+  }
+
+  const url = `https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(toList.join(','))}&subject=${encodeURIComponent(subject)}`;
   window.open(url, '_blank', 'noopener');
-  showMiniToast('✓ 已開啟網頁版 Outlook 撰寫視窗，請記得附上 Line QR Code 圖片！');
+  showMiniToast('✓ 已複製內文並開啟網頁版 Outlook！請於信件內文區按 Ctrl+V 貼上並附上 QR Code');
 }
 </script>
 
@@ -1730,7 +1739,7 @@ function openInWebOutlook() {
     </div>
 
     <div class="email-notice">
-      📎 <strong>提醒</strong>：基於瀏覽器安全性限制，網頁版 Outlook 無法自動帶入附件。開啟撰寫視窗後，請記得手動附上「<strong>老年醫學科 Line 群組 QR Code</strong>」。
+      📎 <strong>使用提示</strong>：點擊「以網頁版 Outlook 開啟」會<strong>自動填入收件人與主旨</strong>，並將<strong>信件內文自動複製到剪貼簿</strong>（避免 Microsoft 登入網址過長出現 <code>AADSTS90015</code> 錯誤）。開啟後請在內文區按 <strong>Ctrl+V</strong> 貼上，並手動附上「<strong>老年醫學科 Line 群組 QR Code</strong>」。
     </div>
 
     <div id="emailQrWrap"></div>
