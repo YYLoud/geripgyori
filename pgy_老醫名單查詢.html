@@ -1623,17 +1623,67 @@ function removeSavedLineQr() {
   renderLineQrPanel();
 }
 
-async function copyLineQrImage() {
+function dataUrlToBlob(dataUrl) {
+  const parts = dataUrl.split(',');
+  const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/png';
+  const bin = atob(parts[1]);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: mime });
+}
+
+function buildRichEmailHtml(bodyText, qrDataUrl) {
+  const escapedLines = bodyText
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\n/g, '<br>');
+  let html = `<div style="font-family:'Microsoft JhengHei',sans-serif;font-size:14px;line-height:1.7;color:#1a1a1a;">${escapedLines}`;
+  if (qrDataUrl) {
+    html += `<br><br><div><strong>老年醫學科 Line 群組 QR Code：</strong></div><div style="margin-top:8px;"><img src="${qrDataUrl}" alt="老年醫學科 Line 群組 QR Code" width="220" style="width:220px;max-width:220px;height:auto;" /></div>`;
+  }
+  html += '</div>';
+  return html;
+}
+
+function copyEmailWithOptionalQr(bodyText, onDone) {
+  const qrDataUrl = getSavedLineQr();
+  if (qrDataUrl && navigator.clipboard && typeof ClipboardItem !== 'undefined') {
+    try {
+      const htmlBlob = new Blob([buildRichEmailHtml(bodyText, qrDataUrl)], { type: 'text/html' });
+      const plainBlob = new Blob([bodyText], { type: 'text/plain' });
+      navigator.clipboard.write([new ClipboardItem({ 'text/html': htmlBlob, 'text/plain': plainBlob })])
+        .then(() => { if (onDone) onDone(true); })
+        .catch(() => {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(bodyText).then(() => { if (onDone) onDone(false); }).catch(() => fallbackCopy(bodyText, () => { if (onDone) onDone(false); }));
+          } else {
+            fallbackCopy(bodyText, () => { if (onDone) onDone(false); });
+          }
+        });
+      return;
+    } catch (e) {}
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(bodyText).then(() => { if (onDone) onDone(false); }).catch(() => fallbackCopy(bodyText, () => { if (onDone) onDone(false); }));
+  } else {
+    fallbackCopy(bodyText, () => { if (onDone) onDone(false); });
+  }
+}
+
+function copyLineQrImage() {
   const qrDataUrl = getSavedLineQr();
   if (!qrDataUrl) return;
   try {
     if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
       throw new Error('ClipboardItem unsupported');
     }
-    const res = await fetch(qrDataUrl);
-    const blob = await res.blob();
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-    showMiniToast('✓ 已複製 QR Code 圖片！請至 Outlook 按 Ctrl+V 貼上');
+    const blob = dataUrlToBlob(qrDataUrl);
+    navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(() => {
+      showMiniToast('✓ 已複製 QR Code 圖片！請至 Outlook 按 Ctrl+V 貼上');
+    }).catch(() => {
+      alert('此瀏覽器環境不支援按鈕複製圖片，請直接在 QR Code 圖片上按「右鍵 → 複製圖片」。');
+    });
   } catch (err) {
     alert('此瀏覽器環境不支援按鈕複製圖片，請直接在 QR Code 圖片上按「右鍵 → 複製圖片」。');
   }
@@ -1672,7 +1722,11 @@ function copyEmailRecipients() {
 
 function copyEmailBody() {
   const val = document.getElementById('emailBodyInput').value;
-  copySimpleText(val, '信件內容');
+  copyEmailWithOptionalQr(val, (withQr) => {
+    showMiniToast(withQr
+      ? '✓ 已複製信件內文＋Line QR Code 圖片！請於 Outlook 按 Ctrl+V 貼上'
+      : '✓ 已複製信件內文！');
+  });
 }
 
 function openInWebOutlook() {
@@ -1685,17 +1739,16 @@ function openInWebOutlook() {
   const subject = document.getElementById('emailSubjectInput').value.trim();
   const body = document.getElementById('emailBodyInput').value;
 
-  // Auto-copy body to clipboard so we don't put long CJK body in query string
-  // (avoids Microsoft Entra ID AADSTS90015: Requested query string is too long)
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(body).catch(() => fallbackCopy(body));
-  } else {
-    fallbackCopy(body);
-  }
+  // Auto-copy rich HTML (body + QR code image if saved) to clipboard synchronously
+  // so Outlook compose URL stays short (avoids Microsoft Entra ID AADSTS90015)
+  copyEmailWithOptionalQr(body, (withQr) => {
+    showMiniToast(withQr
+      ? '✓ 已複製「內文＋QR Code 圖片」並開啟 Outlook！請在內文區按 Ctrl+V 貼上'
+      : '✓ 已複製內文並開啟 Outlook！請在內文區按 Ctrl+V 貼上（尚未上傳 QR Code）');
+  });
 
   const url = `https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(toList.join(','))}&subject=${encodeURIComponent(subject)}`;
   window.open(url, '_blank', 'noopener');
-  showMiniToast('✓ 已複製內文並開啟網頁版 Outlook！請於信件內文區按 Ctrl+V 貼上並附上 QR Code');
 }
 </script>
 
@@ -1739,7 +1792,7 @@ function openInWebOutlook() {
     </div>
 
     <div class="email-notice">
-      📎 <strong>使用提示</strong>：點擊「以網頁版 Outlook 開啟」會<strong>自動填入收件人與主旨</strong>，並將<strong>信件內文自動複製到剪貼簿</strong>（避免 Microsoft 登入網址過長出現 <code>AADSTS90015</code> 錯誤）。開啟後請在內文區按 <strong>Ctrl+V</strong> 貼上，並手動附上「<strong>老年醫學科 Line 群組 QR Code</strong>」。
+      📎 <strong>使用提示</strong>：只要下方已上傳 Line 群組 QR Code，點擊「以網頁版 Outlook 開啟」會<strong>自動填入收件人與主旨</strong>，並一次將<strong>「信件內文＋QR Code 圖片」</strong>一起複製到剪貼簿；開啟後在內文區按一次 <strong>Ctrl+V</strong> 即可同時貼上文字與圖片！
     </div>
 
     <div id="emailQrWrap"></div>
