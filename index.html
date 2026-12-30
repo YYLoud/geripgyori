@@ -285,6 +285,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
   margin-top: 0.25rem;
 }
 
@@ -293,10 +295,26 @@ body {
   font-size: 0.78rem;
   color: var(--primary);
   font-weight: 500;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 4px;
   letter-spacing: 0.02em;
+  text-decoration: none;
+}
+
+.open-link.secondary {
+  color: var(--muted);
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: #FAFBFD;
+  transition: all 0.15s ease;
+}
+
+.open-link.secondary:hover {
+  color: var(--primary);
+  border-color: var(--primary-light);
+  background: var(--accent);
 }
 
 .open-link svg {
@@ -461,24 +479,25 @@ body {
       </div>
     </a>
 
-    <a class="tool-card card-6" href="https://geri-video-generator.onrender.com" target="_blank">
+    <div class="tool-card card-6">
       <span class="tool-number">06</span>
       <div class="tool-icon">🎬</div>
       <h2>Orientation 9:16 影片產生器</h2>
       <p>將 Orientation 手冊與教學活動表 (.docx) 自動配音並燒錄繁體中文字幕，輸出 LINE 群組專用直式短片。</p>
       <div class="tool-tags">
-        <span class="tag gold">雲端版</span>
+        <span class="tag gold">雲端版 / 本機版</span>
         <span class="tag">自動配音</span>
         <span class="tag">MP4 / SRT</span>
       </div>
       <div class="tool-link-row">
-        <span class="open-link">開啟雲端工具
+        <a class="open-link" href="https://geri-video-generator.onrender.com" target="_blank">☁️ 開啟雲端版
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <path d="M7 17L17 7M17 7H7M17 7V17"/>
           </svg>
-        </span>
+        </a>
+        <a class="open-link secondary" href="http://127.0.0.1:8765/" target="_blank">💻 本機版 (8765) ↗</a>
       </div>
-    </a>
+    </div>
 
   </div>
 
