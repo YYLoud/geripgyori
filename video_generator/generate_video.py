@@ -2173,6 +2173,11 @@ def build_video(
         clip_paths: list[Path] = []
         cumulative_start = 0.0
 
+        ff_threads = os.environ.get("FFMPEG_THREADS", "").strip()
+        if not ff_threads and (os.environ.get("RENDER") or os.environ.get("CLOUD_MODE") == "1"):
+            ff_threads = "2"
+        thread_args = ["-threads", ff_threads] if ff_threads else []
+
         for idx, slide in enumerate(slides, 1):
             pct = int(5 + (idx - 1) / total * 72)
             _report(pct, f"正在合成第 {idx}/{total} 頁語音與畫面：{slide['title']}")
@@ -2203,7 +2208,7 @@ def build_video(
                 "-i", str(mp3_path),
                 "-af", f"adelay={delay_ms}|{delay_ms},apad=pad_dur={TAIL_OUT_SEC}",
                 "-t", f"{slide_dur:.3f}",
-                "-c:v", "libx264", "-preset", "veryfast", "-tune", "stillimage",
+                "-c:v", "libx264", *thread_args, "-preset", "veryfast", "-tune", "stillimage",
                 "-pix_fmt", "yuv420p", "-r", "30",
                 "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
                 str(clip_path),
@@ -2236,7 +2241,7 @@ def build_video(
                 ffmpeg_exe, "-y",
                 "-i", str(merged_mp4),
                 "-vf", "ass=subtitles.ass",
-                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-movflags", "+faststart",
+                "-c:v", "libx264", *thread_args, "-preset", "veryfast", "-pix_fmt", "yuv420p", "-crf", "20", "-movflags", "+faststart",
                 "-c:a", "copy",
                 str(output_mp4.resolve()),
             ],

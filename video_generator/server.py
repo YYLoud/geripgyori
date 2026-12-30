@@ -38,7 +38,11 @@ from generate_video import (  # noqa: E402
     render_slide_bytes,
 )
 
-CLOUD_MODE = bool(os.environ.get("SPACE_ID") or os.environ.get("CLOUD_MODE") == "1")
+CLOUD_MODE = bool(
+    os.environ.get("RENDER")
+    or os.environ.get("SPACE_ID")
+    or os.environ.get("CLOUD_MODE") == "1"
+)
 APP_PASSWORD = os.environ.get("APP_PASSWORD", "").strip()
 
 DEFAULT_OUTPUT_DIR = (
@@ -284,10 +288,15 @@ class VideoServerHandler(BaseHTTPRequestHandler):
         return False
 
     def do_GET(self) -> None:  # noqa: N802
-        if not self._check_auth():
-            return
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
+
+        if path == "/healthz":
+            self._send_json({"ok": True})
+            return
+
+        if not self._check_auth():
+            return
 
         if path == "/":
             if not WEB_UI_PATH.exists():
