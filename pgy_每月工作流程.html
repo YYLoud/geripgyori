@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PGY 訓練每月工作流程看板｜老年醫學科</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary: #1B5E8A;
+  --primary-light: #2E86AB;
+  --primary-soft: #E8F4FD;
+  --teal: #0F6E56;
+  --teal-soft: #E6F6F1;
+  --purple: #6B3FA0;
+  --purple-soft: #F3ECFA;
+  --gold: #C17F24;
+  --gold-soft: #FFF8EE;
+  --coral: #E85A3C;
+  --coral-soft: #FFF0EC;
+  --green: #1E7E45;
+  --green-soft: #EAF8EF;
+  --dark: #0D1B2A;
+  --text: #1A1A2E;
+  --muted: #5F6F82;
+  --bg: #F4F7FB;
+  --card: #FFFFFF;
+  --border: #DDE3EC;
+  --shadow: 0 3px 14px rgba(27, 94, 138, 0.06);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Sans TC', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 2rem 1.25rem 4.5rem;
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(27,94,138,0.07) 0%, transparent 45%),
+    radial-gradient(circle at 88% 85%, rgba(193,127,36,0.06) 0%, transparent 45%);
+}
+
+.container {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+/* Top nav */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  color: var(--primary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  transition: all 0.15s ease;
+}
+.back-link:hover {
+  border-color: var(--primary-light);
+  background: var(--primary-soft);
+}
+
+.month-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 5px 10px;
+  box-shadow: var(--shadow);
+}
+
+.month-btn {
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+.month-btn:hover { background: var(--primary-soft); }
+
+.month-label {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--dark);
+  min-width: 118px;
+  text-align: center;
+}
+
+.month-tag {
+  font-size: 0.72rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--gold);
+  border: 1px solid #E8C97B;
+  font-weight: 500;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  margin-bottom: 1.75rem;
+}
+
+.hospital-name {
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+  margin-bottom: 0.6rem;
+}
+
+.header h1 {
+  font-family: 'Noto Serif TC', serif;
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--dark);
+  letter-spacing: 0.04em;
+  margin-bottom: 0.5rem;
+}
+.header h1 span { color: var(--primary); }
+
+.header-sub {
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* Summary / Progress card */
+.summary-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow);
+}
+
+.summary-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
+}
+
+.summary-stats {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.progress-pct {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.progress-text {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.summary-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-ghost {
+  font-family: inherit;
+  font-size: 0.78rem;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-ghost:hover {
+  color: var(--dark);
+  border-color: var(--muted);
+  background: #F8FAFC;
+}
+
+.progress-track {
+  height: 10px;
+  background: #E8EEF5;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--primary), var(--teal));
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+/* Flow rail */
+.flow-rail {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.rail-pill {
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #FAFBFD;
+  color: var(--muted);
+  font-size: 0.74rem;
+  text-align: center;
+  transition: all 0.15s;
+}
+.rail-pill:hover {
+  border-color: var(--primary-light);
+  color: var(--primary);
+  transform: translateY(-1px);
+}
+.rail-pill.done {
+  background: var(--green-soft);
+  border-color: #A7DFB9;
+  color: var(--green);
+}
+.rail-pill.async {
+  background: var(--gold-soft);
+  border-style: dashed;
+  border-color: #E3BC78;
+  color: var(--gold);
+}
+.rail-pill.async.done {
+  background: var(--green-soft);
+  border-style: solid;
+  border-color: #A7DFB9;
+  color: var(--green);
+}
+.rail-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+.rail-title {
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+/* Section divider */
+.section-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  margin: 1.75rem 0 1rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* Workflow Timeline */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  position: relative;
+}
+
+.step-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--step-color, var(--primary));
+  border-radius: 14px;
+  padding: 1.25rem 1.4rem;
+  box-shadow: var(--shadow);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.step-card.completed {
+  border-left-color: var(--green);
+  background: linear-gradient(to right, rgba(234, 248, 239, 0.45), #FFFFFF 28%);
+}
+
+.step-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.step-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.step-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: var(--step-soft, var(--primary-soft));
+  color: var(--step-color, var(--primary));
+  white-space: nowrap;
+}
+
+.step-card h2 {
+  font-family: 'Noto Serif TC', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--dark);
+}
+
+.step-status-pill {
+  font-size: 0.74rem;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.step-card.completed .step-status-pill {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.step-desc {
+  font-size: 0.86rem;
+  color: var(--muted);
+  line-height: 1.65;
+  margin-bottom: 0.9rem;
+}
+
+/* Checklist */
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #F8FAFC;
+  border: 1px solid #E9EEF5;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+.check-item:hover {
+  background: #F1F6FC;
+  border-color: #CBD9E8;
+}
+.check-item input[type="checkbox"] {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--green);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.check-item.checked {
+  background: #F3FBF6;
+  border-color: #C7EBD3;
+  color: #4A6A57;
+}
+.check-item.checked .check-text {
+  text-decoration: line-through;
+}
+
+/* Action buttons row */
+.action-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 0.9rem;
+}
+
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
+  padding: 8px 14px;
+  border-radius: 9px;
+  background: var(--step-color, var(--primary));
+  color: #FFFFFF;
+  border: none;
+  cursor: pointer;
+  transition: filter 0.15s, transform 0.15s;
+}
+.tool-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+.tool-btn.secondary {
+  background: var(--step-soft, var(--primary-soft));
+  color: var(--step-color, var(--primary));
+  border: 1px solid rgba(27, 94, 138, 0.22);
+}
+
+/* Parallel mini grid inside Step 3 */
+.parallel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.9rem;
+  margin-bottom: 0.9rem;
+}
+
+.mini-box {
+  background: #FAFBFD;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 0.95rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.mini-box h3 {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--dark);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mini-box p {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.55;
+  flex: 1;
+}
+
+/* Notes input */
+.note-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.note-label {
+  font-size: 0.74rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+.note-input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.83rem;
+  padding: 8px 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #FCFDFE;
+  color: var(--text);
+  resize: vertical;
+  min-height: 38px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.note-input:focus {
+  outline: none;
+  border-color: var(--primary-light);
+  background: #FFFFFF;
+}
+
+/* Hint / Callout box */
+.hint-box {
+  background: var(--gold-soft);
+  border: 1px solid #EBD09B;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  font-size: 0.82rem;
+  color: #7A4F10;
+  line-height: 1.6;
+  margin-bottom: 0.9rem;
+}
+.hint-box code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  background: rgba(255,255,255,0.75);
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: #5C3A08;
+}
+
+/* Async Side-Track Card */
+.async-card {
+  background: linear-gradient(135deg, #FFFDF8 0%, #FFF7E8 100%);
+  border: 2px dashed #DFB46B;
+  border-radius: 16px;
+  padding: 1.35rem 1.5rem;
+  box-shadow: var(--shadow);
+  margin-top: 0.25rem;
+}
+.async-card.done {
+  background: linear-gradient(135deg, #F7FDF9 0%, #EAF8EF 100%);
+  border: 2px solid #8FD4A7;
+}
+
+.async-status-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 1rem;
+}
+
+.status-chip {
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #DFB46B;
+  background: #FFFFFF;
+  color: #8A5A12;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.status-chip:hover { background: #FFF4DC; }
+.status-chip.active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #FFFFFF;
+  font-weight: 700;
+}
+.status-chip.active.ready {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.status-chip.active.finished {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+/* Color themes per step */
+.s-roster { --step-color: #C17F24; --step-soft: #FFF8EE; }
+.s-date   { --step-color: #0F6E56; --step-soft: #E6F6F1; }
+.s-docs   { --step-color: #1B5E8A; --step-soft: #E8F4FD; }
+.s-ig     { --step-color: #E85A3C; --step-soft: #FFF0EC; }
+.s-video  { --step-color: #6B3FA0; --step-soft: #F3ECFA; }
+.s-email  { --step-color: #0078D4; --step-soft: #E8F4FD; }
+
+.toast {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  background: var(--dark);
+  color: #FFFFFF;
+  font-size: 0.82rem;
+  padding: 10px 16px;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: all 0.2s ease;
+  z-index: 999;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.footer-note {
+  text-align: center;
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-top: 2rem;
+  line-height: 1.7;
+}
+
+@media (max-width: 760px) {
+  .flow-rail { grid-template-columns: repeat(2, 1fr); }
+  .parallel-grid { grid-template-columns: 1fr; }
+  .header h1 { font-size: 1.48rem; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="top-bar">
+    <a class="back-link" href="index.html">← 返回教學工具中心</a>
+    <div class="month-switcher" aria-label="切換作業月份">
+      <button class="month-btn" id="prevMonthBtn" title="上個月">‹</button>
+      <span class="month-label" id="monthLabel">116 年 1 月</span>
+      <span class="month-tag" id="monthTag">下個月</span>
+      <button class="month-btn" id="nextMonthBtn" title="下個月">›</button>
+    </div>
+  </div>
+
+  <header class="header">
+    <div class="hospital-name">新光醫院 · 老年醫學科</div>
+    <h1>PGY 訓練<span>每月工作流程看板</span></h1>
+    <p class="header-sub">
+      依實際作業順序串聯各項工具，進度與備忘依月份自動儲存於瀏覽器。<br>
+      院外訓練完整版採「非同步支線」管理，等待養護中心督導行程表期間不卡住主線作業。
+    </p>
+  </header>
+
+  <!-- Summary & Progress -->
+  <section class="summary-card">
+    <div class="summary-top">
+      <div class="summary-stats">
+        <span class="progress-pct" id="progressPct">0%</span>
+        <span class="progress-text" id="progressText">本月已完成 0 / 0 項檢核</span>
+      </div>
+      <div class="summary-actions">
+        <button class="btn-ghost" id="jumpNextMonthBtn">回到下個月</button>
+        <button class="btn-ghost" id="resetMonthBtn">重設本月進度</button>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <nav class="flow-rail" id="flowRail" aria-label="步驟快速跳轉">
+      <a class="rail-pill" href="#step-1" data-step="step1"><span class="rail-num">STEP 1</span><span class="rail-title">查下月學生</span></a>
+      <a class="rail-pill" href="#step-2" data-step="step2"><span class="rail-num">STEP 2</span><span class="rail-title">確認院外日期</span></a>
+      <a class="rail-pill" href="#step-3" data-step="step3"><span class="rail-num">STEP 3</span><span class="rail-title">手冊＆活動表</span></a>
+      <a class="rail-pill" href="#step-4" data-step="step4"><span class="rail-num">STEP 4</span><span class="rail-title">檢查 IG 懶人包</span></a>
+      <a class="rail-pill" href="#step-5" data-step="step5"><span class="rail-num">STEP 5</span><span class="rail-title">製作影片</span></a>
+      <a class="rail-pill" href="#step-6" data-step="step6"><span class="rail-num">STEP 6</span><span class="rail-title">寄信＆加群組</span></a>
+      <a class="rail-pill async" href="#step-async" data-step="async"><span class="rail-num">支線</span><span class="rail-title">院外完整版</span></a>
+    </nav>
+  </section>
+
+  <div class="section-label">主線作業流程（STEP 1 → STEP 6）</div>
+
+  <main class="timeline">
+
+    <!-- STEP 1 -->
+    <article class="step-card s-roster" id="step-1" data-step-group="step1">
+      <div class="step-header">
+        <div class="step-title-group">
+          <span class="step-badge">STEP 1</span>
+          <h2>查詢下個月來訓 PGY 學生名單</h2>
+        </div>
+        <span class="step-status-pill" data-status-for="step1">進行中</span>
+      </div>
+      <p class="step-desc">
+        先確認下個月來老年醫學科訓練的 PGY 醫師人數、姓名、分組（內科／一般／社區等）與員編，作為後續排班、手冊與寄信的基準。
+      </p>
+      <div class="checklist">
+        <label class="check-item">
+          <input type="checkbox" data-key="s1_upload">
+          <span class="check-text">上傳最新年度 PGY 學程表（Excel），篩選出本月來訓名單</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-key="s1_verify">
+          <span class="check-text">確認學生人數、姓名與員編無異動（若有異動表則以最新版為主）</span>
+        </label>
+      </div>
+      <div class="action-row">
+        <a class="tool-btn" href="pgy_老醫名單查詢.html" target="_blank">🔍 開啟 PGY 訓練名單查詢 ↗</a>
+      </div>
+      <div class="note-box">
+        <label class="note-label" for="note-s1">本月名單備忘（例：王小明、陳大華，共 2 位）</label>
+        <textarea class="note-input" id="note-s1" data-note="s1" rows="1" placeholder="記錄本月來訓 PGY 姓名、人數或特殊請假/調班備註..."></textarea>
+      </div>
+    </article>
+
+    <!-- STEP 2 -->
+    <article class="step-card s-date" id="step-2" data-step-group="step2">
+      <div class="step-header">
+        <div class="step-title-group">
+          <span class="step-badge">STEP 2</span>
+          <h2>確認院外訓練日期（前期先備）</h2>
+        </div>
+        <span class="step-status-pill" data-status-for="step2">進行中</span>
+      </div>
+      <p class="step-desc">
+        院外訓練通常會先確定日期，完整行程表則需等養護中心督導回覆。此步驟先記下已知日期以便帶入 Orientation 與教學活動表，<strong>不必等督導回覆就能繼續下一步</strong>。
+      </p>
+      <div class="checklist">
+        <label class="check-item">
+          <input type="checkbox" data-key="s2_dates">
+          <span class="check-text">確認並記下本月院外訓練日期（可先填入 Orientation 手冊）</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-key="s2_ask_supervisor">
+          <span class="check-text">已聯繫／提醒養護中心督導提供詳細行程表（後續於下方「院外訓練支線」追蹤）</span>
+        </label>
+      </div>
+      <div class="note-box">
+        <label class="note-label" for="note-s2">院外訓練日期與督導聯絡備忘</label>
+        <textarea class="note-input" id="note-s2" data-note="s2" rows="1" placeholder="例：1/15(四)、1/22(四) 養護中心；12/28 已 LINE 詢問督導..."></textarea>
+      </div>
+    </article>
+
+    <!-- STEP 3 -->
+    <article class="step-card s-docs" id="step-3" data-step-group="step3">
+      <div class="step-header">
+        <div class="step-title-group">
+          <span class="step-badge">STEP 3</span>
+          <h2>製作 PGY Orientation 手冊與教學活動表</h2>
+        </div>
+        <span class="step-status-pill" data-status-for="step3">進行中</span>
+      </div>
+      <p class="step-desc">
+        依下月名單與已知院外訓練日期，同步產出兩份核心 Word（<code>.docx</code>）文件，後續的 IG 懶人包與影片都會直接讀取這兩份檔案。
+      </p>
+      <div class="parallel-grid">
+        <div class="mini-box">
+          <h3>📄 A. PGY Orientation 手冊</h3>
+          <p>帶入訓練目標、報到資訊、值班/臨床須知與已知院外訓練日期，匯出 <code>.docx</code>。</p>
+          <a class="tool-btn" href="orientation_產生器.html" target="_blank">開啟 Orientation 產生器 ↗</a>
+        </div>
+        <div class="mini-box">
+          <h3>📊 B. 老年醫學科教學活動表</h3>
+          <p>排入當月晨會、大查房、跨團隊討論與門診教學行程，匯出月度教學活動表 <code>.docx</code>。</p>
+          <a class="tool-btn" style="background: var(--purple);" href="老年醫學科教學活動表產生器.html" target="_blank">開啟教學活動表產生器 ↗</a>
+        </div>
+      </div>
+      <div class="checklist">
+        <label class="check-item">
+          <input type="checkbox" data-key="s3_orientation">
+          <span class="check-text">已完成並匯出本月 PGY Orientation 手冊（.docx）</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-key="s3_schedule">
+          <span class="check-text">已完成並匯出本月老年醫學科教學活動表（.docx）</span>
+        </label>
+      </div>
+      <div class="note-box">
+        <label class="note-label" for="note-s3">文件版本或特殊排程備忘</label>
+        <textarea class="note-input" id="note-s3" data-note="s3" rows="1" placeholder="例：國定假日停課、某週五有全院 Grand Rounds、神內會議日期已標註..."></textarea>
+      </div>
+    </article>
+
+    <!-- STEP 4 -->
+    <article class="step-card s-ig" id="step-4" data-step-group="step4">
+      <div class="step-header">
+        <div class="step-title-group">
+          <span class="step-badge">STEP 4</span>
+          <h2>檢查 Orientation 與教學活動表的 IG 懶人包</h2>
+        </div>
+        <span class="step-status-pill" data-status-for="step4">進行中</span>
+      </div>
+      <p class="step-desc">
+        先將剛產出的 Orientation 與教學活動表匯入 IG 懶人包產生器，透過視覺化卡片快速核對日期、會議名稱與重要事項是否有漏字或重疊，並匯出圖片備用。
+      </p>
+      <div class="checklist">
+        <label class="check-item">
+          <input type="checkbox" data-key="s4_preview">
+          <span class="check-text">匯入 Orientation ＋ 教學活動表，逐頁檢查 IG 懶人包文字、日期與排版</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-key="s4_export">
+          <span class="check-text">確認內容無誤，已匯出 IG 懶人包 PNG / ZIP 圖片</span>
+        </label>
+      </div>
+      <div class="action-row">
+        <a class="tool-btn" href="ig_懶人包產生器.html" target="_blank">📱 開啟 IG 懶人包產生器 ↗</a>
+      </div>
+    </article>
+
+    <!-- STEP 5 -->
+    <article class="step-card s-video" id="step-5" data-step-group="step5">
+      <div class="step-header">
+        <div class="step-title-group">
+          <span class="step-badge">STEP 5</span>
+          <h2>製作 Orientation 9:16 導覽影片</h2>
+        </div>
+        <span class="step-status-pill" data-status-for="step5">進行中</span>
+      </div>
+      <p class="step-desc">
+        確認文件內容都正確後，啟動本機影片產生器，匯入 Orientation 與教學活動表 <code>.docx</code>，微調講稿後產出附配音與燒錄字幕的 9:16 短片（適合直接傳至 LINE 群組）。
+      </p>
+      <div class="hint-box">
+        💡 <strong>本機啟動提醒：</strong>影片產生器需在電腦本機運行。請先雙擊資料夾內的 <code>video_generator\啟動影片產生器.bat</code>，待黑視窗啟動後再點擊下方按鈕開啟介面。
+      </div>
+      <div class="checklist">
+        <label class="check-item">
+          <input type="checkbox" data-key="s5_generate">
+          <span class="check-text">匯入本月 Orientation 與教學活動表 .docx，確認講稿與配音無誤</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-key="s5_mp4">
+          <span class="check-text">已產出並試看 9:16 內建字幕 MP4 影片（確認長度符合 LINE 上限或已分段）</span>
+        </label>
+      </div>
+      <div class="action-row">
+        <a class="tool-btn" href="http://127.0.0.1:8765/" target="_blank">🎬 開啟本機影片產生器 (127.0.0.1:8765) ↗</a>
+        <button class="tool-btn secondary" type="button" id="copyVideoCmdBtn">📋 複製終端機啟動指令</button>
+      </div>
+    </article>
+
+    <!-- STEP 6 -->
+    <article class="step-card s-email" id="step-6" data-step-group="step6">
+      <div class="step-header">
+        <div class="step-title-group">
+          <span class="step-badge">STEP 6</span>
+          <h2>寄送 Email 給 PGY，邀請加入 OneDrive 與 LINE 群組</h2>
+        </div>
+        <span class="step-status-pill" data-status-for="step6">進行中</span>
+      </div>
+      <p class="step-desc">
+        使用「PGY 訓練名單查詢」內建的員編／OneDrive 權限面板、LINE 群組 QR Code 與 Web Outlook 歡迎信功能，一次完成通知與教材分發。
+      </p>
+      <div class="checklist">
+        <label class="check-item">
+          <input type="checkbox" data-key="s6_onedrive_files">
+          <span class="check-text">已將本月 Orientation、教學活動表、懶人包與影片上傳至 OneDrive 資料夾</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-key="s6_onedrive_perm">
+          <span class="check-text">已依員編清單開啟下月 PGY 的 OneDrive 共用存取權限</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-key="s6_email">
+          <span class="check-text">已透過 Web Outlook 寄出歡迎信（含 OneDrive 連結與 LINE 群組邀請 / QR Code）</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-key="s6_line">
+          <span class="check-text">確認 PGY 皆已加入 LINE 群組，並在群組發送懶人包圖片與導覽影片</span>
+        </label>
+      </div>
+      <div class="action-row">
+        <a class="tool-btn" href="pgy_老醫名單查詢.html" target="_blank">✉️ 開啟名單查詢（含 OneDrive / Outlook 寄信） ↗</a>
+      </div>
+      <div class="note-box">
+        <label class="note-label" for="note-s6">寄信與加群追蹤備忘</label>
+        <textarea class="note-input" id="note-s6" data-note="s6" rows="1" placeholder="例：12/29 已寄信，王小明已入群、陳大華尚未入群需再提醒..."></textarea>
+      </div>
+    </article>
+
+  </main>
+
+  <!-- ASYNC SIDE TRACK -->
+  <div class="section-label">非同步支線：待養護中心督導回覆後補完</div>
+
+  <section class="async-card" id="step-async" data-step-group="async">
+    <div class="step-header">
+      <div class="step-title-group">
+        <span class="step-badge" style="background:#FFF0D1;color:#9A620E;">非同步支線</span>
+        <h2>院外訓練完整版排班與補發</h2>
+      </div>
+      <span class="step-status-pill" id="asyncStatusBadge">⏳ 等待督導行程表</span>
+    </div>
+    <p class="step-desc">
+      養護中心督導提供完整行程表後，隨時回到這裡製作完整版院外訓練班表，並將最終版本補上傳至 OneDrive 及通知 LINE 群組中的 PGY。
+    </p>
+
+    <div class="async-status-group" role="group" aria-label="院外訓練等待狀態">
+      <button type="button" class="status-chip" data-async-state="waiting">⏳ 等待督導給行程表</button>
+      <button type="button" class="status-chip" data-async-state="received">📥 已收到行程表，待排班</button>
+      <button type="button" class="status-chip" data-async-state="done">✅ 已完成完整版並補發</button>
+    </div>
+
+    <div class="checklist">
+      <label class="check-item">
+        <input type="checkbox" data-key="sa_received">
+        <span class="check-text">已收到養護中心督導提供的詳細行程表</span>
+      </label>
+      <label class="check-item">
+        <input type="checkbox" data-key="sa_schedule">
+        <span class="check-text">已使用「院外訓練排班系統」產出完整版班表 / 院外訓練文件</span>
+      </label>
+      <label class="check-item">
+        <input type="checkbox" data-key="sa_deliver">
+        <span class="check-text">已將完整版院外訓練行程更新至 OneDrive 並通知 LINE 群組（視需要更新懶人包／影片）</span>
+      </label>
+    </div>
+
+    <div class="action-row">
+      <a class="tool-btn" style="background: var(--teal);" href="pgy_院外訓練scheduling2.html" target="_blank">🗓️ 開啟院外訓練排班系統 ↗</a>
+      <a class="tool-btn secondary" style="color: var(--coral); background: var(--coral-soft); border-color: #F4C2B5;" href="ig_懶人包產生器.html" target="_blank">📱 補製院外懶人包 ↗</a>
+    </div>
+
+    <div class="note-box">
+      <label class="note-label" for="note-sa">督導行程表與補發備忘</label>
+      <textarea class="note-input" id="note-sa" data-note="sa" rows="2" placeholder="記錄督導回覆日期、集合地點/聯絡窗口異動、完整版上傳與通知時間..."></textarea>
+    </div>
+  </section>
+
+  <p class="footer-note">
+    所有勾選進度與備忘僅儲存於本機瀏覽器（localStorage），不會上傳至任何伺服器。<br>
+    切換上方月份即可為不同月份獨立追蹤進度。
+  </p>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const STORAGE_PREFIX = 'geri_pgy_workflow_v1_';
+
+  // Default target month = next month
+  const now = new Date();
+  const defaultNext = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  let currentYear = defaultNext.getFullYear();
+  let currentMonth = defaultNext.getMonth() + 1; // 1-12
+
+  const monthLabelEl = document.getElementById('monthLabel');
+  const monthTagEl = document.getElementById('monthTag');
+  const progressPctEl = document.getElementById('progressPct');
+  const progressTextEl = document.getElementById('progressText');
+  const progressFillEl = document.getElementById('progressFill');
+  const asyncCardEl = document.getElementById('step-async');
+  const asyncStatusBadgeEl = document.getElementById('asyncStatusBadge');
+  const toastEl = document.getElementById('toast');
+
+  const checkboxes = Array.from(document.querySelectorAll('input[type="checkbox"][data-key]'));
+  const noteInputs = Array.from(document.querySelectorAll('textarea[data-note]'));
+  const asyncChips = Array.from(document.querySelectorAll('.status-chip[data-async-state]'));
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  function getMonthKey(y, m) {
+    return `${STORAGE_PREFIX}${y}-${String(m).padStart(2, '0')}`;
+  }
+
+  function loadState(y, m) {
+    try {
+      const raw = localStorage.getItem(getMonthKey(y, m));
+      if (!raw) return { checks: {}, notes: {}, asyncState: 'waiting' };
+      const parsed = JSON.parse(raw);
+      return {
+        checks: parsed.checks || {},
+        notes: parsed.notes || {},
+        asyncState: parsed.asyncState || 'waiting'
+      };
+    } catch {
+      return { checks: {}, notes: {}, asyncState: 'waiting' };
+    }
+  }
+
+  function saveState(y, m, state) {
+    try {
+      localStorage.setItem(getMonthKey(y, m), JSON.stringify(state));
+    } catch (e) {
+      console.warn('localStorage save failed:', e);
+    }
+  }
+
+  function renderMonthHeader() {
+    const rocYear = currentYear - 1911;
+    monthLabelEl.textContent = `${rocYear} 年 ${currentMonth} 月`;
+
+    const thisY = now.getFullYear();
+    const thisM = now.getMonth() + 1;
+    const nextY = defaultNext.getFullYear();
+    const nextM = defaultNext.getMonth() + 1;
+
+    if (currentYear === nextY && currentMonth === nextM) {
+      monthTagEl.textContent = '下個月';
+      monthTagEl.style.display = 'inline-block';
+    } else if (currentYear === thisY && currentMonth === thisM) {
+      monthTagEl.textContent = '本月';
+      monthTagEl.style.display = 'inline-block';
+    } else {
+      monthTagEl.style.display = 'none';
+    }
+  }
+
+  function updateAsyncVisual(stateVal) {
+    asyncChips.forEach(chip => {
+      const val = chip.dataset.asyncState;
+      chip.classList.remove('active', 'ready', 'finished');
+      if (val === stateVal) {
+        chip.classList.add('active');
+        if (val === 'received') chip.classList.add('ready');
+        if (val === 'done') chip.classList.add('finished');
+      }
+    });
+
+    if (stateVal === 'waiting') {
+      asyncStatusBadgeEl.textContent = '⏳ 等待督導行程表';
+      asyncCardEl.classList.remove('done');
+    } else if (stateVal === 'received') {
+      asyncStatusBadgeEl.textContent = '📥 已收到，待排班';
+      asyncCardEl.classList.remove('done');
+    } else {
+      asyncStatusBadgeEl.textContent = '✅ 已完成並補發';
+      asyncCardEl.classList.add('done');
+    }
+  }
+
+  function refreshProgressAndCards() {
+    const total = checkboxes.length;
+    const checked = checkboxes.filter(cb => cb.checked).length;
+    const pct = total ? Math.round((checked / total) * 100) : 0;
+
+    progressPctEl.textContent = `${pct}%`;
+    progressTextEl.textContent = `本月已完成 ${checked} / ${total} 項檢核`;
+    progressFillEl.style.width = `${pct}%`;
+
+    // Update each step card & rail pill
+    const groups = ['step1', 'step2', 'step3', 'step4', 'step5', 'step6', 'async'];
+    groups.forEach(group => {
+      const card = document.querySelector(`[data-step-group="${group}"]`);
+      const rail = document.querySelector(`.rail-pill[data-step="${group}"]`);
+      if (!card) return;
+      const groupCbs = Array.from(card.querySelectorAll('input[type="checkbox"][data-key]'));
+      const doneCount = groupCbs.filter(c => c.checked).length;
+      const allDone = groupCbs.length > 0 && doneCount === groupCbs.length;
+
+      if (group !== 'async') {
+        card.classList.toggle('completed', allDone);
+        const pill = card.querySelector(`[data-status-for="${group}"]`);
+        if (pill) {
+          pill.textContent = allDone ? '✓ 已完成' : `${doneCount} / ${groupCbs.length}`;
+        }
+      }
+      if (rail) {
+        rail.classList.toggle('done', allDone);
+      }
+    });
+  }
+
+  function renderCurrentMonth() {
+    renderMonthHeader();
+    const state = loadState(currentYear, currentMonth);
+
+    checkboxes.forEach(cb => {
+      const isChecked = !!state.checks[cb.dataset.key];
+      cb.checked = isChecked;
+      cb.closest('.check-item').classList.toggle('checked', isChecked);
+    });
+
+    noteInputs.forEach(input => {
+      input.value = state.notes[input.dataset.note] || '';
+    });
+
+    updateAsyncVisual(state.asyncState);
+    refreshProgressAndCards();
+  }
+
+  function persistCurrentMonth() {
+    const state = loadState(currentYear, currentMonth);
+    checkboxes.forEach(cb => {
+      state.checks[cb.dataset.key] = cb.checked;
+    });
+    noteInputs.forEach(input => {
+      state.notes[input.dataset.note] = input.value;
+    });
+    saveState(currentYear, currentMonth, state);
+  }
+
+  // Event bindings
+  checkboxes.forEach(cb => {
+    cb.addEventListener('change', () => {
+      cb.closest('.check-item').classList.toggle('checked', cb.checked);
+      // Auto sync async status chip when async checkboxes change
+      if (cb.dataset.key.startsWith('sa_')) {
+        const state = loadState(currentYear, currentMonth);
+        const saRec = document.querySelector('[data-key="sa_received"]').checked;
+        const saSch = document.querySelector('[data-key="sa_schedule"]').checked;
+        const saDel = document.querySelector('[data-key="sa_deliver"]').checked;
+        if (saRec && saSch && saDel) {
+          state.asyncState = 'done';
+        } else if (saRec) {
+          state.asyncState = 'received';
+        } else {
+          state.asyncState = 'waiting';
+        }
+        saveState(currentYear, currentMonth, state);
+        updateAsyncVisual(state.asyncState);
+      }
+      persistCurrentMonth();
+      refreshProgressAndCards();
+    });
+  });
+
+  noteInputs.forEach(input => {
+    input.addEventListener('input', () => {
+      persistCurrentMonth();
+    });
+  });
+
+  asyncChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const val = chip.dataset.asyncState;
+      const state = loadState(currentYear, currentMonth);
+      state.asyncState = val;
+      if (val === 'received') {
+        const recCb = document.querySelector('[data-key="sa_received"]');
+        recCb.checked = true;
+        recCb.closest('.check-item').classList.add('checked');
+        state.checks.sa_received = true;
+      } else if (val === 'done') {
+        ['sa_received', 'sa_schedule', 'sa_deliver'].forEach(k => {
+          const el = document.querySelector(`[data-key="${k}"]`);
+          el.checked = true;
+          el.closest('.check-item').classList.add('checked');
+          state.checks[k] = true;
+        });
+      }
+      saveState(currentYear, currentMonth, state);
+      updateAsyncVisual(val);
+      refreshProgressAndCards();
+      showToast('已更新院外訓練狀態');
+    });
+  });
+
+  document.getElementById('prevMonthBtn').addEventListener('click', () => {
+    currentMonth -= 1;
+    if (currentMonth < 1) { currentMonth = 12; currentYear -= 1; }
+    renderCurrentMonth();
+  });
+
+  document.getElementById('nextMonthBtn').addEventListener('click', () => {
+    currentMonth += 1;
+    if (currentMonth > 12) { currentMonth = 1; currentYear += 1; }
+    renderCurrentMonth();
+  });
+
+  document.getElementById('jumpNextMonthBtn').addEventListener('click', () => {
+    currentYear = defaultNext.getFullYear();
+    currentMonth = defaultNext.getMonth() + 1;
+    renderCurrentMonth();
+    showToast('已切換回下個月');
+  });
+
+  document.getElementById('resetMonthBtn').addEventListener('click', () => {
+    const rocYear = currentYear - 1911;
+    if (!confirm(`確定要清除「${rocYear} 年 ${currentMonth} 月」的所有勾選進度與備忘嗎？`)) return;
+    localStorage.removeItem(getMonthKey(currentYear, currentMonth));
+    renderCurrentMonth();
+    showToast('已重設本月進度');
+  });
+
+  document.getElementById('copyVideoCmdBtn').addEventListener('click', async () => {
+    const cmd = 'python video_generator/server.py';
+    try {
+      await navigator.clipboard.writeText(cmd);
+      showToast('已複製啟動指令：python video_generator/server.py');
+    } catch {
+      prompt('請複製以下啟動指令：', cmd);
+    }
+  });
+
+  renderCurrentMonth();
+})();
+</script>
+</body>
+</html>

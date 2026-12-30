@@ -113,6 +113,72 @@ body {
   background: var(--border);
 }
 
+/* Workflow banner */
+.workflow-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  background: linear-gradient(135deg, #1B5E8A 0%, #154A6E 100%);
+  color: #FFFFFF;
+  text-decoration: none;
+  border-radius: 16px;
+  padding: 1.35rem 1.6rem;
+  margin-bottom: 2.25rem;
+  box-shadow: 0 6px 22px rgba(27, 94, 138, 0.18);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.workflow-banner:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(27, 94, 138, 0.26);
+}
+
+.workflow-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.workflow-banner-icon {
+  font-size: 2rem;
+  line-height: 1;
+  background: rgba(255, 255, 255, 0.14);
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.workflow-banner h2 {
+  font-size: 1.08rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+  letter-spacing: 0.03em;
+}
+
+.workflow-banner p {
+  font-family: 'Noto Sans TC', sans-serif;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.86);
+  line-height: 1.5;
+}
+
+.workflow-banner-cta {
+  font-family: 'Noto Sans TC', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  background: #FFFFFF;
+  color: var(--primary);
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 /* Tool cards grid */
 .tools-grid {
   display: grid;
@@ -270,6 +336,7 @@ body {
   .tools-grid { grid-template-columns: 1fr; }
   .header h1 { font-size: 1.5rem; }
   .title-line { max-width: 40px; }
+  .workflow-banner { flex-direction: column; align-items: flex-start; }
 }
 </style>
 </head>
@@ -285,6 +352,17 @@ body {
     </div>
     <p class="header-sub">PGY 訓練 · 教學管理 · 排班工具</p>
   </header>
+
+  <a class="workflow-banner" href="pgy_每月工作流程.html">
+    <div class="workflow-banner-left">
+      <div class="workflow-banner-icon">🧭</div>
+      <div>
+        <h2>每月 PGY 訓練工作流程看板</h2>
+        <p>依序串聯：查下月名單 → 記院外日期 → 手冊＆活動表 → 檢查 IG 懶人包 → 製作影片 → 寄信邀加 OneDrive / LINE，並獨立追蹤養護中心督導行程表。</p>
+      </div>
+    </div>
+    <span class="workflow-banner-cta">進入流程看板 →</span>
+  </a>
 
   <div class="section-label">工具總覽</div>
 
