@@ -823,8 +823,10 @@ body {
       </p>
       <div class="hint-box">
         <strong>使用方式（二擇一）：</strong><br>
-        ☁️ <strong>雲端版（免開程式，推薦）</strong>：直接點擊下方「開啟雲端影片產生器」。免費伺服器閒置 15 分鐘後會休眠，首次開啟約需等待 <strong>30～60 秒喚醒</strong>；影片產出後請立即下載 <code>.mp4</code> / <code>.srt</code>。<br>
-        💻 <strong>本機版（速度快、不限記憶體）</strong>：使用前必須先雙擊電腦資料夾中的 <code>video_generator\啟動影片產生器.bat</code>（並保持黑色視窗開啟），它會自動開啟網頁；若未先啟動就點本機版按鈕，瀏覽器會顯示 <code>127.0.0.1 拒絕連線</code>。
+        ☁️ <strong>雲端版（免開程式）</strong>：直接點擊下方「開啟雲端影片產生器」。免費伺服器閒置 15 分鐘後會休眠，首次開啟約需等待 <strong>30～60 秒喚醒</strong>；影片產出後請立即下載 <code>.mp4</code> / <code>.srt</code>。<br>
+        💻 <strong>本機版（速度快、不限記憶體）</strong>：開啟 <strong>CMD 或 PowerShell</strong> 貼上以下指令啟動（或雙擊 <code>video_generator\啟動影片產生器.bat</code>），保持黑視窗開啟即可自動開啟網頁（按 <code>Ctrl + C</code> 停止；未啟動會顯示 <code>127.0.0.1 拒絕連線</code>）：
+        <pre style="margin-top:6px;padding:8px 10px;background:#1E293B;color:#F8FAFC;border-radius:6px;font-family:'JetBrains Mono',Consolas,monospace;font-size:0.75rem;overflow-x:auto;line-height:1.5;">cd "c:\Users\coolw\Downloads\Antigravity project\Github projects\Geri orientation"
+python video_generator\server.py</pre>
       </div>
       <div class="checklist">
         <label class="check-item">
@@ -1185,10 +1187,10 @@ body {
   });
 
   document.getElementById('copyVideoCmdBtn').addEventListener('click', async () => {
-    const cmd = 'python video_generator/server.py';
+    const cmd = 'cd "c:\\Users\\coolw\\Downloads\\Antigravity project\\Github projects\\Geri orientation"\npython video_generator\\server.py';
     try {
       await navigator.clipboard.writeText(cmd);
-      showToast('已複製啟動指令：python video_generator/server.py');
+      showToast('已複製 CMD / PowerShell 啟動指令！');
     } catch {
       prompt('請複製以下啟動指令：', cmd);
     }

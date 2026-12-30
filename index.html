@@ -346,6 +346,36 @@ body {
   border-radius: 4px;
 }
 
+.local-note pre {
+  margin-top: 5px;
+  padding: 6px 8px;
+  background: #1E293B;
+  color: #F8FAFC;
+  border-radius: 6px;
+  font-family: Consolas, monospace;
+  font-size: 0.68rem;
+  overflow-x: auto;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.copy-cmd-btn {
+  font-family: 'Noto Sans TC', sans-serif;
+  font-size: 0.72rem;
+  color: var(--primary);
+  background: var(--accent);
+  border: 1px solid #B8D9F0;
+  border-radius: 6px;
+  padding: 2px 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.copy-cmd-btn:hover {
+  background: #D6ECFA;
+}
+
 /* Card accent colors */
 .card-1 { --card-accent: #1B5E8A; }
 .card-2 { --card-accent: #0F6E56; }
@@ -506,7 +536,9 @@ body {
       <div class="local-note">
         <strong>使用方式：</strong><br>
         • <strong>雲端版</strong>：免安裝直接開啟（閒置喚醒約需 30～60 秒）。<br>
-        • <strong>本機版</strong>：請先雙擊資料夾內 <code>video_generator\啟動影片產生器.bat</code> 並保持黑視窗開啟，再點擊本機版連結（未啟動會顯示拒絕連線）。
+        • <strong>本機版</strong>：開啟 CMD 或 PowerShell 貼上以下指令啟動（或雙擊 <code>啟動影片產生器.bat</code>），保持視窗開啟即可（按 <code>Ctrl+C</code> 停止）：
+        <pre>cd "c:\Users\coolw\Downloads\Antigravity project\Github projects\Geri orientation"
+python video_generator\server.py</pre>
       </div>
       <div class="tool-tags">
         <span class="tag gold">雲端版 / 本機版</span>
@@ -519,7 +551,10 @@ body {
             <path d="M7 17L17 7M17 7H7M17 7V17"/>
           </svg>
         </a>
-        <a class="open-link secondary" href="http://127.0.0.1:8765/" target="_blank">💻 本機版 (8765) ↗</a>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <a class="open-link secondary" href="http://127.0.0.1:8765/" target="_blank">💻 本機版 (8765) ↗</a>
+          <button type="button" class="copy-cmd-btn" onclick="copyLocalVideoCmd(this)">📋 複製指令</button>
+        </div>
       </div>
     </div>
 
@@ -533,5 +568,18 @@ body {
   </p>
 
 </div>
+<script>
+async function copyLocalVideoCmd(btn) {
+  const cmd = 'cd "c:\\Users\\coolw\\Downloads\\Antigravity project\\Github projects\\Geri orientation"\npython video_generator\\server.py';
+  try {
+    await navigator.clipboard.writeText(cmd);
+    const old = btn.textContent;
+    btn.textContent = '✓ 已複製';
+    setTimeout(() => { btn.textContent = old; }, 1800);
+  } catch {
+    prompt('請複製以下啟動指令：', cmd);
+  }
+}
+</script>
 </body>
 </html>
