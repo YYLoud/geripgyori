@@ -826,6 +826,11 @@ def build_storyboard(
             for e in special_events
             if e.get("kind") == "mon1310" or (e.get("dow") == "W1" and "13:10" in e.get("text", ""))
         ]
+        neuro_dates = [
+            e["date"]
+            for e in special_events
+            if e.get("kind") == "neuro" or "神放跨科討論會" in e.get("text", "")
+        ]
 
         # 逐日完整唸出 W1..W5 每週固定教學行程
         grouped_weekly: dict[str, list[dict[str, str]]] = {k: [] for k in ["W1", "W2", "W3", "W4", "W5"]}
@@ -843,12 +848,33 @@ def build_storyboard(
         ]
         for wk in ["W2", "W3", "W4", "W5"]:
             items = grouped_weekly[wk]
-            if not items:
+            if not items and wk != "W3":
                 continue
+            if wk == "W3":
+                base_items = [it for it in items if "神放跨科討論會" not in it.get("act", "")]
+                neuro_item = next((it for it in items if "神放跨科討論會" in it.get("act", "")), None)
+                item_strs = []
+                for it in base_items:
+                    doc_part = f"，由{_spoken_doc(it['doc'])}指導" if it.get("doc") else ""
+                    item_strs.append(f"{it['time']} 的{it['act']}，地點在{it['loc']}{doc_part}")
+                if neuro_dates:
+                    loc_part = f"，地點在{neuro_item['loc']}" if neuro_item and neuro_item.get("loc") else ""
+                    item_strs.append(
+                        f"15:30 的神放跨科討論會僅在特定日期召開，本月為 {'、'.join(_spoken_date(d) for d in neuro_dates)}{loc_part}"
+                    )
+                else:
+                    item_strs.append("神放跨科討論會僅特定日期召開，本月無安排")
+                if item_strs:
+                    day_parts.append(f"{_dow_zh(wk)}安排了" + "；".join(item_strs) + "。")
+                continue
+
             item_strs = []
             for it in items:
                 doc_part = f"，由{_spoken_doc(it['doc'])}指導" if it.get("doc") else ""
-                item_strs.append(f"{it['time']} 的{it['act']}，地點在{it['loc']}{doc_part}")
+                if wk == "W5" and "全院晨會" in it.get("act", ""):
+                    item_strs.append(f"{it['time']} 的全院晨會，地點在{it['loc']}，請注意醫院公布日期")
+                else:
+                    item_strs.append(f"{it['time']} 的{it['act']}，地點在{it['loc']}{doc_part}")
             day_parts.append(f"{_dow_zh(wk)}安排了" + "；".join(item_strs) + "。")
 
         try:
@@ -858,9 +884,9 @@ def build_storyboard(
 
         morning_nar = (
             "另外提醒，自 116 年 1 月起，週四早上 07:30 的住院醫師晨會已經取消；"
-            "週五早上 07:30 的全院晨會改在每月第 1、3 週於 B1 大會議室舉行，請大家留意。"
+            "週五早上 07:30 的全院晨會改為每月第 1、3 週，請注意醫院公布日期。"
             if is_116
-            else "另外補充，週四與週五早上 07:30 另有住院醫師晨會與全院晨會，地點在 B1 大會議室，請大家準時參與。"
+            else "另外補充，週四與週五早上 07:30 另有住院醫師晨會與全院晨會，週五全院晨會請注意醫院公布日期。"
         )
         slides.append({
             "id": "sch-weekly",
@@ -878,6 +904,7 @@ def build_storyboard(
                 "is116": is_116,
                 "weeklyRef": weekly_ref,
                 "mon1310Dates": mon1310_dates,
+                "neuroDates": neuro_dates,
             },
         })
 
@@ -1480,7 +1507,8 @@ def _draw_sch_weekly_slide(slide: dict[str, Any], theme: dict[str, Any], page_nu
         if item["week"] in grouped:
             grouped[item["week"]].append(item)
 
-    mon1310 = d["mon1310Dates"]
+    mon1310 = d.get("mon1310Dates") or []
+    neuro_dates = d.get("neuroDates") or []
     day_names = {"W1": "週一 W1", "W2": "週二 W2", "W3": "週三 W3", "W4": "週四 W4", "W5": "週五 W5"}
     day_colors = {
         "W1": theme["primary"],
@@ -1509,6 +1537,22 @@ def _draw_sch_weekly_slide(slide: dict[str, Any], theme: dict[str, Any], page_nu
             draw.text((tx, y + 74), "12:10 跨團隊會議｜友誼大樓會議室", font=_font(26, True), fill=theme["muted"])
             if mon1310:
                 draw.text((tx, y + 124), f"異動：{'、'.join(mon1310)} 改為 13:10 召開", font=_font(28, True), fill=theme["primary"])
+        elif wk == "W3":
+            base_items = [it for it in items if "神放跨科討論會" not in it.get("act", "")]
+            neuro_loc_item = next((it for it in items if "神放跨科討論會" in it.get("act", "")), None)
+            if len(base_items) >= 2:
+                _draw_wrapped(draw, f"{base_items[0]['time']} {base_items[0]['act']}（{base_items[0]['loc']}）", tx, y + 20, max_tw, 34, theme["dark"], _font(25, True), max_lines=1)
+                _draw_wrapped(draw, f"{base_items[1]['time']} {base_items[1]['act']}（{base_items[1]['loc']}）", tx, y + 70, max_tw, 34, theme["dark"], _font(25, True), max_lines=1)
+            elif len(base_items) == 1:
+                it = base_items[0]
+                _draw_wrapped(draw, f"{it['time']}  {it['act']}", tx, y + 20, max_tw, 36, theme["dark"], _font(29, True), max_lines=1)
+                loc_str = f"地點：{it['loc']}" + (f" · {it['doc']}" if it.get("doc") else "")
+                _draw_wrapped(draw, loc_str, tx, y + 70, max_tw, 34, theme["muted"], _font(25, True), max_lines=1)
+            if neuro_dates:
+                loc_hint = f"（{neuro_loc_item['loc']}）" if neuro_loc_item and neuro_loc_item.get("loc") else "（僅特定日期）"
+                _draw_wrapped(draw, f"★ 15:30 神放跨科討論會：{'、'.join(neuro_dates)}{loc_hint}", tx, y + 122, max_tw, 34, theme["purple"], _font(24, True), max_lines=1)
+            else:
+                _draw_wrapped(draw, "※ 神放跨科討論會僅特定日期召開（本月無）", tx, y + 122, max_tw, 34, theme["muted"], _font(24, True), max_lines=1)
         elif len(items) == 1:
             it = items[0]
             _draw_wrapped(draw, f"{it['time']}  {it['act']}", tx, y + 36, max_tw, 42, theme["dark"], _font(34, True), max_lines=2)
@@ -1517,9 +1561,15 @@ def _draw_sch_weekly_slide(slide: dict[str, Any], theme: dict[str, Any], page_nu
         elif len(items) > 1:
             iy = y + 20
             step = 64 if len(items) == 2 else 50
-            fsize = 30 if len(items) == 2 else 25
             for it in items[:3]:
-                _draw_wrapped(draw, f"{it['time']} {it['act']}（{it['loc']}）", tx, iy, max_tw, 34, theme["dark"], _font(fsize, True), max_lines=1)
+                is_fri_grand = wk == "W5" and "全院晨會" in it.get("act", "")
+                label = (
+                    f"{it['time']} 全院晨會（請注意醫院公布日期｜{it['loc']}）"
+                    if is_fri_grand
+                    else f"{it['time']} {it['act']}（{it['loc']}）"
+                )
+                fsize = 23 if is_fri_grand else (30 if len(items) == 2 else 25)
+                _draw_wrapped(draw, label, tx, iy, max_tw, 34, theme["dark"], _font(fsize, True), max_lines=1)
                 iy += step
         y += card_h + gap
 
@@ -1530,9 +1580,9 @@ def _draw_sch_weekly_slide(slide: dict[str, Any], theme: dict[str, Any], page_nu
         except (TypeError, ValueError):
             is_116 = False
     morning_note = (
-        "116/1 起：週四 07:30 住院醫師晨會取消；週五 07:30 全院晨會改為每月第 1、3 週（B1大會議室）"
+        "116/1 起：週四住院醫師晨會取消；週五全院晨會第 1、3 週（請注意醫院公布日期）"
         if is_116
-        else "補充：週四、週五 07:30 另有住院醫師晨會／全院晨會（B1大會議室）"
+        else "補充：週四、週五 07:30 另有住院醫師晨會／全院晨會（週五請注意醫院公布日期）"
     )
     _draw_wrapped(draw, morning_note, 64, y + 6, W - 128, 36, theme["primary"] if is_116 else theme["muted"], _font(25, True), max_lines=2)
     return img
