@@ -293,6 +293,10 @@ def parse_schedule_docx(docx_path: Path) -> dict[str, Any]:
     title_str = cal_rows[0][0][0]["text"] if (cal_rows and cal_rows[0] and cal_rows[0][0]) else ""
     year, month = "115", "10"
     ym = re.search(r"(\d{2,3})年\s*(\d{1,2})月", title_str)
+    if not ym:
+        # 備援：若標題在表格外的段落，也一併搜尋年份與月份
+        body_head = "\n".join(get_para_text(p) for p in list(body.iter(f"{W_NS}p"))[:15])
+        ym = re.search(r"(\d{2,3})年\s*(\d{1,2})月", body_head)
     if ym:
         year, month = ym.group(1), ym.group(2)
 
@@ -405,6 +409,12 @@ def parse_schedule_docx(docx_path: Path) -> dict[str, Any]:
                     "loc": "".join(x["text"] for x in row[4]),
                     "doc": "".join(x["text"] for x in row[5]),
                 })
+
+    if not weekly_ref and not special_events and not clinic_sessions:
+        raise ValueError(
+            "「教學活動表」欄位未能解析出任何月曆、固定行程或門診時段——"
+            "請確認是否誤把「Orientation 手冊」或「院外訓練」檔案上傳到「教學活動表」這一格！"
+        )
 
     return {
         "year": year,
